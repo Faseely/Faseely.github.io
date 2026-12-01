@@ -1,0 +1,625 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نفتح مع الفجر | دليل المحلات التي تفتح بعد صلاة الفجر</title>
+<meta name="description" content="حملة مجتمعية تدعو المحلات والجهات الحكومية والخاصة إلى فتح أبوابها بعد صلاة الفجر، ودليل يعرّفك بأقرب محل يفتح في وقت البركة.">
+<meta name="theme-color" content="#0f1638">
+<link rel="icon" type="image/png" href="favicon.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_LY">
+<meta property="og:title" content="نفتح مع الفجر">
+<meta property="og:description" content="دليل المحلات والجهات التي تفتح أبوابها بعد صلاة الفجر. ابحث عن أقرب محل، أو سجّل محلك وحمّل شعار الحملة.">
+<meta property="og:url" content="https://faseely.github.io/">
+<meta property="og:image" content="https://faseely.github.io/og.jpg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preload" href="fonts/amiri-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="fonts/fonts.css">
+<style>
+/*
+VOICE: an editorial campaign site: calm, dignified, persuasive; Amiri naskh like a well-set book, modern sans for every control.
+IDEA: the morning prayer timetable, a day bar where the hours after Fajr sit closed and the campaign opens them.
+PICTURE: dawn-sky hero with the user's shop photo; the "lost hours" day bar; real street mock-ups in a swipe gallery.
+COLOUR and TYPE: night indigo to dawn rose to gold, white paper, indigo ink; Amiri 700 display, IBM Plex Sans Arabic UI.
+LAYOUT: three pages on the hash (#home, #find, #join, owner-only #admin); top bar on desktop, bottom tab bar on phones.
+*/
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0b0e1f);--paper:light-dark(#f5f3f0,#11152e);--card:light-dark(#ffffff,#151a38);
+--ink:light-dark(#12152b,#eef0fa);--mute:light-dark(#5a5f78,#a6acc8);--line:light-dark(#e3e1e8,#272c50);
+--indigo:light-dark(#1f2b6e,#b9c3ff);--dawn:#ee7a5f;--gold:#f5b971;
+--btn:light-dark(#1f2b6e,#f5b971);--btnink:light-dark(#ffffff,#1a1206);
+--ok:light-dark(#1b7a4c,#63d69d);--okbg:light-dark(#e6f4ec,#11351f);
+--sky:linear-gradient(180deg,#0f1638 0%,#22306c 38%,#5d4c86 64%,#d97a6c 86%,#f6c48d 100%);
+--serif:Amiri,"Times New Roman",serif;--sans:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html{scroll-padding-top:80px}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 var(--sans);overflow-x:clip}
+h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;text-wrap:balance;margin:0}
+p{margin:0 0 1em}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto}
+.narrow{max-width:760px}
+.band{padding:clamp(40px,6vw,88px) max(5vw,18px)}
+.paper{background:var(--paper)}
+button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
+:focus-visible{outline:3px solid var(--dawn);outline-offset:3px}
+.logo{display:inline-block;background:currentColor;-webkit-mask:url(logo-black.svg) center/contain no-repeat;mask:url(logo-black.svg) center/contain no-repeat}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 20px;border-radius:999px;border:0;background:var(--btn);color:var(--btnink);font-weight:700;text-decoration:none;cursor:pointer;white-space:nowrap}
+.btn.ghost{background:transparent;color:inherit;box-shadow:inset 0 0 0 1.5px currentColor}
+.btn.big{min-height:54px;padding:0 26px;font-size:17px}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.btn svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.kicker{font-size:15px;font-weight:600;letter-spacing:0;opacity:.85;margin-bottom:14px}
+.h2{font-size:clamp(28px,3.8vw,42px);margin-bottom:14px}
+.sub{color:var(--mute);max-width:40em}
+
+/* top bar */
+.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.topin{display:flex;align-items:center;gap:14px;padding:8px max(5vw,18px);max-width:1290px;margin:0 auto}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:21px}
+.brand .logo{width:44px;height:44px;color:var(--indigo)}
+.nav{margin-inline-start:auto;display:flex;gap:4px}
+.nav a{text-decoration:none;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;font-weight:600;font-size:15px}
+.nav a[aria-current=page]{background:var(--paper)}
+.nav a.cta{background:var(--btn);color:var(--btnink)}
+.tabbar{display:none}
+
+/* hero */
+.hero{background:var(--sky);color:#fff;position:relative;overflow:hidden}
+.hero::before{content:"";position:absolute;inset:0;background-image:radial-gradient(#ffffffb0 1px,transparent 1.6px),radial-gradient(#ffffff60 1px,transparent 1.6px);background-size:140px 110px,80px 70px;background-position:12px 8px,50px 34px;-webkit-mask-image:linear-gradient(#000,transparent 50%);mask-image:linear-gradient(#000,transparent 50%)}
+.hgrid{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);grid-template-areas:"t f" "b f";column-gap:clamp(24px,4vw,56px);align-items:center;padding-block:clamp(36px,6vw,84px)}
+.htext{grid-area:t;align-self:end}
+.hero h1{font-size:clamp(36px,5.6vw,64px);line-height:1.3}
+.lede{font-size:clamp(17px,1.6vw,19px);color:#eef1fb;max-width:32em;margin-top:18px}
+.hbtns{grid-area:b;align-self:start;display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
+.hbtns .btn{background:#fff;color:#141a40}.hbtns .btn.ghost{background:transparent;color:#fff}
+.hfig{grid-area:f;margin:0;position:relative}
+.hfig img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px -20px #0009;display:block}
+.cap{position:absolute;inset-block-end:14px;inset-inline-start:14px;background:#0b0e1fcc;color:#fff;font-size:13px;padding:4px 12px;border-radius:999px}
+
+/* story */
+.story p{font-size:clamp(18px,1.7vw,20px)}
+.story .first::first-line{font-weight:700}
+.hadith{margin:36px 0 0;padding:28px 0 0;border-top:1px solid var(--line)}
+.hadith q{display:block;font-family:var(--serif);font-size:clamp(34px,5vw,56px);font-weight:700;line-height:1.4;color:var(--indigo);quotes:"«" "»"}
+.hadith cite{display:block;font-style:normal;color:var(--mute);font-size:15px;margin-top:10px;max-width:42em}
+
+/* lost hours */
+.tl{margin-top:28px;display:grid;gap:18px}
+.tlrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:center}
+.tlrow>b{font-size:15px;font-weight:700}
+.bar{position:relative;height:60px;border-radius:12px;background:light-dark(#e9e7ee,#1d2244);overflow:hidden}
+.seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;line-height:1.3;padding:0 8px}
+.seg.wait{background:repeating-linear-gradient(-45deg,light-dark(#f6d3cb,#4a2a2c) 0 8px,light-dark(#fbe6e1,#3a2226) 8px 16px);color:light-dark(#8a2f1d,#ffc3b4)}
+.seg.open{background:#1f2b6e;color:#fff}
+.seg.dawn{background:linear-gradient(90deg,#1f2b6e,#5d4c86 55%,#ee7a5f);color:#fff}
+.fajr{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--dawn);inset-inline-start:15.6%}
+.axis{position:relative;height:24px;margin-inline-start:calc(7.5em + 14px);font-size:13px;color:var(--mute)}
+.axis span{position:absolute;transform:translateX(50%);white-space:nowrap}
+.tlnote{font-size:14px;color:var(--mute);margin-top:14px}
+
+/* signs */
+.signs{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) minmax(0,1.2fr);gap:20px;align-items:stretch;margin-top:26px}
+.sign{border-radius:20px;padding:26px;display:grid;place-items:center;text-align:center;gap:10px;min-height:230px}
+.sign.s24{background:#0d1a14;color:#7ff0b0;box-shadow:inset 0 0 0 2px #1f5a3d}
+.sign.s24 strong{font-family:var(--sans);font-size:clamp(40px,5vw,60px);line-height:1;text-shadow:0 0 18px #3ee08a88}
+.sign.sf{background:#0b1030;color:#fff;box-shadow:inset 0 0 0 2px #2b356e}
+.sign.sf .logo{width:150px;height:150px;filter:drop-shadow(0 0 14px #ffffff55)}
+.sign small{font-size:14px;opacity:.8}
+.signtxt{align-self:center}
+.signtxt p{color:var(--mute)}
+
+/* gallery */
+.ghead{display:flex;justify-content:space-between;align-items:end;gap:16px;flex-wrap:wrap}
+.gnav{display:flex;gap:8px}
+.gnav button{width:46px;height:46px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;display:grid;place-items:center}
+.gnav svg{width:20px;height:20px;stroke:currentColor;fill:none;stroke-width:2}
+.gal{display:flex;gap:16px;overflow-x:auto;scroll-snap-type:x mandatory;padding:22px 0 8px;scrollbar-width:thin}
+.gal figure{flex:0 0 min(78%,520px);scroll-snap-align:start;margin:0}
+.gal img{width:100%;aspect-ratio:3/2;object-fit:cover;border-radius:18px;display:block}
+.gal figcaption{padding:12px 4px 0}
+.gal figcaption b{display:block;font-family:var(--serif);font-size:21px}
+.gal figcaption span{color:var(--mute);font-size:15px}
+.imgnote{font-size:13px;color:var(--mute);margin-top:6px}
+
+/* phone */
+.pgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
+.pgrid img{width:100%;max-width:380px;border-radius:26px;display:block;margin-inline:auto;box-shadow:0 30px 60px -28px #0007}
+.ticks{list-style:none;padding:0;margin:18px 0 26px;display:grid;gap:12px}
+.ticks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
+.ticks li::before{content:"";width:22px;height:22px;margin-top:5px;border-radius:50%;background:var(--dawn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
+
+/* closing */
+.closing{background:var(--sky);color:#fff;text-align:center}
+.closing h2{font-size:clamp(30px,4.4vw,50px);margin-bottom:12px}
+.closing p{color:#eef1fb;max-width:36em;margin-inline:auto}
+.closing .btn{background:#fff;color:#141a40;margin-top:10px}
+
+/* page heads */
+.phead{background:var(--sky);color:#fff;padding:clamp(30px,5vw,60px) max(5vw,18px) clamp(26px,4vw,44px)}
+.phead h1{font-size:clamp(32px,4.6vw,52px)}
+.phead p{color:#eef1fb;margin:8px 0 0;max-width:40em}
+
+/* find */
+.locbox{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin-top:-28px;position:relative;box-shadow:0 18px 40px -26px #0006;display:grid;gap:12px}
+.locrow{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.locrow select,.locrow input,.fil select{min-height:46px;border:1px solid var(--line);background:var(--bg);border-radius:12px;padding:0 12px}
+.locrow input{flex:1 1 240px}
+.locmsg{font-size:14px;color:var(--mute);margin:0}
+.locmsg.ok{color:var(--ok);font-weight:600}
+.fil{display:flex;gap:10px;flex-wrap:wrap;align-items:center;justify-content:space-between;margin:22px 0 10px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer;font-weight:500;font-size:15px}
+.chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.count{color:var(--mute);font-size:15px;margin:6px 0 0}
+.list{border-top:1px solid var(--line);margin-top:10px}
+.row{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.km{text-align:center;line-height:1.1}
+.km b{display:block;font-family:var(--serif);font-size:30px;color:var(--indigo)}
+.km small{font-size:13px;color:var(--mute)}
+.row h3{font-family:var(--sans);font-size:18px;font-weight:700;line-height:1.5}
+.row .m{margin:0;color:var(--mute);font-size:15px}
+.row .t{margin:2px 0 0;font-size:15px;font-weight:600;color:var(--ok)}
+.tag{display:inline-block;font-family:var(--sans);font-size:12px;font-weight:600;border-radius:999px;padding:1px 9px;margin-inline-start:6px;vertical-align:middle;background:var(--paper);color:var(--mute)}
+.tag.reg{background:var(--okbg);color:var(--ok)}
+.acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
+.empty{padding:40px 0;color:var(--mute);text-align:center}
+.note{font-size:13px;color:var(--mute);margin-top:16px}
+
+/* join */
+.jgrid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:clamp(22px,4vw,48px);align-items:start}
+form.reg{display:grid;gap:16px}
+fieldset{border:0;padding:0;margin:0 0 6px;display:grid;gap:14px}
+legend{font-family:var(--serif);font-weight:700;font-size:22px;margin-bottom:10px;padding:0}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+label{display:grid;gap:6px;font-weight:600;font-size:15px}
+label i{font-style:normal;color:var(--dawn)}
+form.reg input:not([type=checkbox]),form.reg select{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-weight:400;width:100%}
+.hint{font-weight:400;font-size:13px;color:var(--mute)}
+.check{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;background:var(--paper);border-radius:14px;padding:14px}
+.check input{width:22px;height:22px;flex:none;margin-top:4px;accent-color:#1f2b6e}
+.msg{border-radius:14px;padding:14px 16px;font-weight:600;display:none}
+.msg.on{display:block}
+.msg.ok{background:var(--okbg);color:var(--ok)}
+.msg.err{background:light-dark(#fdecea,#3a1d1d);color:light-dark(#9b2a1a,#ffb4a6)}
+.kitjump{display:block;background:var(--paper);border-radius:14px;padding:12px 16px;text-decoration:none;font-weight:600;font-size:15px}
+.kitjump u{color:var(--indigo);text-underline-offset:4px}
+.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.gate{background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px}
+.kit{position:sticky;top:90px;background:var(--paper);border-radius:22px;padding:22px;display:grid;gap:14px}
+.kit h2{font-size:24px}
+.kit p{margin:0;color:var(--mute);font-size:15px}
+.kitprev{display:grid;place-items:center;padding:8px}
+.kitprev img{width:min(190px,60%)}
+.kitlist{display:grid;gap:8px}
+.kitlist a{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:10px 14px;text-decoration:none;min-height:56px}
+.kitlist a b{font-size:15px;display:block;line-height:1.4}
+.kitlist a small{color:var(--mute);font-size:13px}
+.kitlist svg{width:20px;height:20px;flex:none;stroke:var(--indigo);fill:none;stroke-width:2}
+.dlmsg{font-size:14px;color:var(--mute);min-height:1.4em;margin:0}
+
+/* admin */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:-28px 0 22px;position:relative}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px}
+.stat b{display:block;font-family:var(--serif);font-size:38px;line-height:1.2;color:var(--indigo)}
+.stat span{color:var(--mute);font-size:14px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:14px}
+table{width:100%;border-collapse:collapse;font-size:15px}
+th{text-align:start;font-size:13px;color:var(--mute);font-weight:600;border-bottom:1px solid var(--line);padding:8px 6px}
+td{border-bottom:1px solid var(--line);padding:10px 6px;vertical-align:top}
+td.em{direction:ltr;text-align:end;overflow-wrap:anywhere}
+.del{background:none;border:1px solid var(--line);border-radius:10px;min-height:36px;padding:0 10px;cursor:pointer;font-size:14px}
+.del.armed{background:#b3261e;color:#fff;border-color:#b3261e}
+textarea.emails{width:100%;min-height:90px;border:1px solid var(--line);border-radius:12px;padding:10px;background:var(--card);direction:ltr}
+
+footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15px}
+.fin{max-width:1200px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.fin .logo{width:64px;height:64px;color:#fff}
+.fin p{margin:0;max-width:44em}
+
+@media(max-width:900px){
+ .hgrid{grid-template-columns:1fr;grid-template-areas:"t" "f" "b";row-gap:22px}
+ .signs{grid-template-columns:1fr 1fr}.signtxt{grid-column:1/-1}
+ .pgrid,.jgrid{grid-template-columns:1fr}
+ .kit{position:static}
+}
+@media(max-width:700px){
+ .nav{display:none}
+ .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar.four{grid-template-columns:repeat(4,1fr)}
+ .tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 4px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute);min-height:58px}
+ .tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+ .tabbar a[aria-current=page]{color:var(--indigo)}
+ body{padding-bottom:70px}
+ .row{grid-template-columns:4.2em minmax(0,1fr)}
+ .acts{grid-column:1/-1;justify-content:stretch}.acts .btn{flex:1}
+ .two{grid-template-columns:1fr}
+ .pgrid img{max-width:250px}
+ .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:28px}
+ .tlrow{grid-template-columns:1fr;gap:6px}.axis{margin-inline-start:0}
+ .axis span:nth-child(even){display:none}
+ .sign{min-height:180px;padding:18px}.sign.sf .logo{width:110px;height:110px}
+}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
+@media(prefers-reduced-motion:no-preference){.page:not([hidden]){animation:in .45s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
+</style>
+<script>0&&new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<header class="top">
+  <div class="topin">
+    <a class="brand" href="#home"><span class="logo" aria-hidden="true"></span>نفتح مع الفجر</a>
+    <nav class="nav" aria-label="الصفحات">
+      <a href="#home" data-r="home">الفكرة</a>
+      <a href="#find" data-r="find">ابحث عن محل</a>
+      <a href="#join" data-r="join" class="cta">سجّل محلك</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<!-- ============ HOME ============ -->
+<section class="page" id="p-home">
+  <div class="hero">
+    <div class="wrap band hgrid" style="padding-inline:max(5vw,18px)">
+      <div class="htext">
+        <p class="kicker">حملة مجتمعية مفتوحة ترافق حملة «رجال الفجر»</p>
+        <h1>يمتلئ المسجد مع الفجر، فلتُفتح الأبواب معه</h1>
+        <p class="lede">دعوة إلى المحلات والجهات الحكومية والخاصة أن تبدأ دوامها من الفجر، ودليل يعرّفك بمن يفتح أبوابه في أول النهار، لتقضي حاجتك في وقت البركة.</p>
+      </div>
+      <figure class="hfig">
+        <img src="img/nibras.jpg" alt="واجهة مطبعة تحمل شعار نفتح مع الفجر بجانب اسمها">
+        <span class="cap">تصوّر توضيحي</span>
+      </figure>
+      <div class="hbtns">
+        <a class="btn big" href="#find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث عن أقرب محل</a>
+        <a class="btn big ghost" href="#join">سجّل محلك أو جهتك</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="band story">
+    <div class="wrap narrow">
+      <p class="first">الساعة السادسة صباحًا. تخرج من المسجد بعد صلاة الفجر، والهواء نقي، وفي القلب نشاط لا تجده في أي وقت آخر.</p>
+      <p>المخبز عامر كعادته، والمقهى فتح أبوابه. لكنك تحتاج شيئًا آخر: مواد غذائية للبيت، أو ورقة تطبعها قبل الدوام، أو معاملة تنجزها. فتجد المحلات مغلقة، ولا تعرف إن كان في الحي من يفتح الآن.</p>
+      <p>فترجع إلى البيت تنتظر الساعة التاسعة، وتمضي أبرك ساعات اليوم في الانتظار.</p>
+      <blockquote class="hadith">
+        <q>اللهم بارك لأمتي في بكورها</q>
+        <cite>رواه أبو داود والترمذي وحسّنه، من حديث صخر الغامدي رضي الله عنه. وكان صخر تاجرًا يبعث تجارته من أول النهار، فأثرى وكثر ماله.</cite>
+      </blockquote>
+    </div>
+  </div>
+
+  <div class="band paper">
+    <div class="wrap">
+      <h2 class="h2">ساعات البكور تضيع في الانتظار</h2>
+      <p class="sub">بين صلاة الفجر والساعة التاسعة نحو أربع ساعات، والناس فيها مستيقظون ونشيطون، لكن أغلب الأبواب مغلقة. الحملة تريد أن تفتح هذه الساعات.</p>
+      <div class="tl" aria-label="مقارنة بين ساعات العمل اليوم ومع الحملة">
+        <div class="tlrow"><b>اليوم</b>
+          <div class="bar"><div class="fajr"></div>
+            <div class="seg wait" style="inset-inline-start:15.6%;width:46.9%">ساعات البكور… والأبواب مغلقة</div>
+            <div class="seg open" style="inset-inline-start:62.5%;width:37.5%">تفتح المحلات</div>
+          </div>
+        </div>
+        <div class="tlrow"><b>مع الحملة</b>
+          <div class="bar"><div class="fajr"></div>
+            <div class="seg dawn" style="inset-inline-start:15.6%;width:84.4%">نفتح مع الفجر</div>
+          </div>
+        </div>
+        <div class="axis" aria-hidden="true">
+          <span style="inset-inline-start:0;transform:none">4 ص</span><span style="inset-inline-start:12.5%">5</span><span style="inset-inline-start:25%">6</span><span style="inset-inline-start:37.5%">7</span><span style="inset-inline-start:50%">8</span><span style="inset-inline-start:62.5%">9</span><span style="inset-inline-start:75%">10</span><span style="inset-inline-start:87.5%">11</span><span style="inset-inline-start:100%;transform:translateX(100%)">12 ظ</span>
+        </div>
+      </div>
+      <p class="tlnote">الخط البرتقالي يمثّل صلاة الفجر، وموعدها تقريبي يتغير مع الفصول.</p>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap">
+      <h2 class="h2">لافتة جديدة بجانب «مفتوح 24 ساعة»</h2>
+      <div class="signs">
+        <div class="sign s24"><strong>24</strong><span>ساعة مفتوح</span><small>صيدليات ومحطات وقود</small></div>
+        <div class="sign sf"><span class="logo" aria-label="شعار نفتح مع الفجر"></span><small>من يبدأ دوامه مع الفجر</small></div>
+        <div class="signtxt">
+          <p>تعلّق بعض الصيدليات لافتة «مفتوح 24 ساعة» ليعرف الناس أنها لا تغلق أبوابها. لكن أغلب المحلات والجهات لا تعمل طوال اليوم، ولا يُطلب منها ذلك.</p>
+          <p>شعار «نفتح مع الفجر» لهذه الجهات: يكفي أن تبدأ يومك من أوله. يراه المارّ على الواجهة فيعرف أن هذا المكان مفتوح بعد الصلاة، ويجده في الدليل من يبحث عنه.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="band paper">
+    <div class="wrap">
+      <div class="ghead">
+        <div><h2 class="h2">كيف تبدو الحملة في الشارع؟</h2><p class="imgnote">صور تخيّلية توضّح الفكرة، وليست جهات مشاركة فعلًا.</p></div>
+        <div class="gnav"><button type="button" id="gPrev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="gNext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
+      </div>
+      <div class="gal" id="gal" tabindex="0" aria-label="معرض الصور">
+        <figure><img src="img/clothes.jpg" alt="محل ملابس أطفال يحمل الشعار على لوحته" loading="lazy"><figcaption><b>محل ملابس</b><span>يضع الشعار بجانب اسمه على اللوحة المضيئة.</span></figcaption></figure>
+        <figure><img src="img/nibras.jpg" alt="مطبعة تحمل الشعار" loading="lazy"><figcaption><b>مطبعة ومركز تصوير</b><span>يستقبل الطلاب والموظفين قبل بداية الدوام.</span></figcaption></figure>
+        <figure><img src="img/civil.jpg" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" loading="lazy"><figcaption><b>جهة حكومية</b><span>تستقبل معاملات المواطنين من صلاة الفجر.</span></figcaption></figure>
+        <figure><img src="img/school.jpg" alt="بوابة مدرسة وبجانبها لافتة الحملة" loading="lazy"><figcaption><b>مدرسة</b><span>تستقبل التلاميذ مع الفجر لطابور الصباح والنشاط الباكر.</span></figcaption></figure>
+      </div>
+    </div>
+  </div>
+
+  <div class="band">
+    <div class="wrap pgrid">
+      <img src="img/phone.jpg" alt="الدليل معروضًا على شاشة هاتف" loading="lazy">
+      <div>
+        <h2 class="h2">دليل يعرّفك بمن يفتح الآن</h2>
+        <p class="sub">المشكلة اليوم ليست في غياب المحلات التي تفتح مبكرًا، بل في أننا لا نعرفها. لذلك يجمعها الدليل في مكان واحد.</p>
+        <ul class="ticks">
+          <li>يرتّب المحلات من الأقرب إلى موقعك، ويعرض المسافة إلى كل محل.</li>
+          <li>ينقلك بضغطة إلى موقع المحل على خرائط قوقل، أو إلى الطريق إليه.</li>
+          <li>يبيّن متى يفتح كل محل: مع الصلاة مباشرة، أو في ساعة محددة.</li>
+        </ul>
+        <a class="btn big" href="#find">ابحث عن أقرب محل</a>
+      </div>
+    </div>
+  </div>
+
+  <div class="band closing">
+    <div class="wrap narrow">
+      <h2>كن أول من يفتح مع الفجر في حيّك</h2>
+      <p>سجّل محلك أو جهتك في الدليل، وحمّل الشعار لتعلّقه على واجهتك. والفكرة ملك لكل من أراد أن يحملها ويطوّرها.</p>
+      <a class="btn big" href="#join">شارك وسجّل الآن</a>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FIND ============ -->
+<section class="page" id="p-find" hidden>
+  <div class="phead"><div class="wrap">
+    <h1>أقرب محل يفتح مع الفجر</h1>
+    <p>حدّد موقعك لترى المحلات والجهات المسجّلة مرتبة من الأقرب إليك.</p>
+  </div></div>
+  <div class="wrap" style="padding:0 max(5vw,18px) 60px">
+    <div class="locbox">
+      <div class="locrow">
+        <button class="btn" type="button" id="useGeo"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>استخدم موقعي</button>
+        <select id="area" aria-label="اختر منطقتك"></select>
+        <input id="coords" placeholder="أو الصق إحداثياتك أو رابطًا من خرائط قوقل" aria-label="إحداثيات أو رابط">
+      </div>
+      <p class="locmsg" id="locMsg">لم تحدّد موقعك بعد.</p>
+    </div>
+    <div class="fil">
+      <div class="chips" id="chips" role="group" aria-label="النشاط"></div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <select id="city" aria-label="المدينة"></select>
+        <select id="sort" aria-label="الترتيب"><option value="near">الأقرب إليك</option><option value="early">الأبكر فتحًا</option><option value="name">حسب الاسم</option></select>
+      </div>
+    </div>
+    <p class="count" id="count" role="status"></p>
+    <div class="list" id="list"></div>
+    <p class="note">تظهر في الدليل المحلات والجهات التي سجّلت نفسها وراجعها فريق الحملة. إن وجدت معلومة غير صحيحة فأخبرنا.</p>
+  </div>
+</section>
+
+<!-- ============ JOIN ============ -->
+<section class="page" id="p-join" hidden>
+  <div class="phead"><div class="wrap">
+    <h1>سجّل محلك أو جهتك</h1>
+    <p>انضم إلى من يبدأ يومه مع الفجر. يظهر اسمك في الدليل، وتحصل على الشعار لتعلّقه على واجهتك.</p>
+  </div></div>
+  <div class="wrap band jgrid" style="padding-top:36px">
+    <form class="reg" id="reg" novalidate>
+      <div class="gate" id="gate" hidden></div>
+      <div class="msg" id="msg" role="status" tabindex="-1"></div>
+      <a class="kitjump" href="#kit" id="kitJump">تريد الشعار الآن؟ <u>اضغط هنا لتحميله مباشرة</u></a>
+      <fieldset>
+        <legend>بيانات المحل أو الجهة</legend>
+        <label><span>اسم المحل أو الجهة <i>*</i></span><input id="fName" autocomplete="organization" placeholder="مثال: بقالة الهدى"></label>
+        <div class="two">
+          <label><span>النشاط <i>*</i></span><select id="fCat"></select></label>
+          <label><span>وقت بدء العمل <i>*</i></span><select id="fTime"><option value="fajr">مع صلاة الفجر مباشرة</option><option>05:30</option><option>06:00</option><option>06:30</option><option>07:00</option></select></label>
+        </div>
+        <div class="two">
+          <label><span>المدينة <i>*</i></span><select id="fCity"></select></label>
+          <label>الحي أو المنطقة<input id="fArea" placeholder="مثال: سوق الجمعة"></label>
+        </div>
+        <label>موقع المحل على الخريطة
+          <input id="fLoc" placeholder="الصق رابط خرائط قوقل أو الإحداثيات">
+          <span class="hint">في خرائط قوقل: اضغط مطولًا على موقع محلك، ثم انسخ الأرقام التي تظهر، مثل 32.8872, 13.1913</span>
+        </label>
+        <button class="btn ghost sm" type="button" id="fGeo" style="justify-self:start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>أنا في المحل الآن، استخدم موقعي</button>
+      </fieldset>
+      <fieldset>
+        <legend>بيانات التواصل</legend>
+        <div class="two">
+          <label>اسم المسؤول<input id="fPerson" autocomplete="name"></label>
+          <label>رقم الهاتف<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="09x xxx xxxx"></label>
+        </div>
+        <label><span>البريد الإلكتروني <i>*</i></span><input id="fEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"><span class="hint">لا يظهر بريدك في الدليل. نستخدمه للتواصل معك بشأن الحملة.</span></label>
+      </fieldset>
+      <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="fWeb" tabindex="-1" autocomplete="off"></label>
+      <label class="check"><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
+      <label class="check"><input type="checkbox" id="fPledge">أتعهد بفتح أبوابي بعد صلاة الفجر، وبتحديث بياناتي إن تغيّر الموعد. <i>*</i></label>
+      <button class="btn big" type="submit" id="fSubmit">سجّلني في الدليل</button>
+      <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما الاسم والبريد والهاتف فتبقى لدى فريق الحملة للتواصل معك، ولا تُنشر.</p>
+    </form>
+
+    <aside class="kit" id="kit">
+      <h2>حمّل الشعار الآن</h2>
+      <p>لا تنتظر البريد: يمكنك تحميل الشعار مباشرة وطباعته كملصق أو إضافته إلى لوحة الواجهة.</p>
+      <div class="kitprev"><img src="sticker-round.svg" alt="الملصق الدائري للحملة"></div>
+      <div class="kitlist" id="kitlist"></div>
+      <p class="dlmsg" id="dlMsg" role="status"></p>
+      <p>للملصق على الباب أو الزجاج: قطر 15 إلى 20 سم يُقرأ بوضوح من الرصيف. وللوحات المضيئة: أعطِ المطبعة ملف SVG.</p>
+    </aside>
+  </div>
+</section>
+
+</main>
+
+<nav class="tabbar" id="tabbar" aria-label="الصفحات">
+  <a href="#home" data-r="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="4"/><path d="M3 19h18M12 4v3M5 9l2 2M19 9l-2 2"/></svg>الفكرة</a>
+  <a href="#find" data-r="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث</a>
+  <a href="#join" data-r="join"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>سجّل</a>
+</nav>
+
+<footer>
+  <div class="fin">
+    <span class="logo" aria-hidden="true"></span>
+    <p><strong>نفتح مع الفجر</strong>: حملة مجتمعية مفتوحة ترافق حملة «رجال الفجر». الفكرة متاحة لكل من أراد أن يتبناها أو يطوّرها، ونسأل الله أن يجزي خيرًا كل من يحملها ويحسّنها.</p>
+  </div>
+</footer>
+
+<script>
+/* ===== إعدادات الموقع =====
+   API: رابط تطبيق Google Apps Script بعد نشره (ينتهي بـ /exec).
+   ما دام فارغًا يعمل الموقع للعرض فقط، ويُغلق التسجيل. */
+const CONFIG={API:""};
+{
+const $=id=>document.getElementById(id);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const API=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CONFIG.API)?CONFIG.API:"";
+
+const CATS=["مواد غذائية","مخابز","خضار وفواكه","صيدليات","مكتبات وقرطاسية","طباعة وتصوير","ملابس","مقاهي","جهات حكومية","مدارس وجامعات","أخرى"];
+const CITIES=["طرابلس","بنغازي","مصراتة","الزاوية","الخمس","سبها","أخرى"];
+const AREAS=[["طرابلس – سوق الجمعة",32.889,13.236],["طرابلس – قرجي",32.866,13.128],["طرابلس – وسط المدينة",32.889,13.182],["طرابلس – بن عاشور",32.873,13.203],["طرابلس – الظهرة",32.894,13.194],["طرابلس – عين زارة",32.817,13.258],["بنغازي – وسط المدينة",32.117,20.067],["بنغازي – الفويهات",32.090,20.094],["مصراتة – وسط المدينة",32.377,15.092],["الزاوية",32.757,12.727],["الخمس",32.648,14.262],["سبها",27.037,14.428]];
+const KIT=[
+ {f:"sticker-round-4000.png",h:"ملصق دائري للباب",s:"PNG · 4000 بكسل · خلفية داكنة"},
+ {f:"logo-black-4000.png",h:"الشعار الأسود",s:"PNG شفاف · للواجهات الفاتحة"},
+ {f:"logo-white-4000.png",h:"الشعار الأبيض",s:"PNG شفاف · للزجاج والواجهات الداكنة"},
+ {f:"logo-black.svg",h:"ملف متجه للمطابع",s:"SVG · يُكبَّر دون فقدان الجودة"},
+ {f:"logo-a4.pdf",h:"ورقة A4 للطباعة",s:"PDF · جاهز للطابعة المنزلية"}
+];
+
+let shops=store.get("fajrShops2",[]),loaded=false,loadErr=false;
+let me=store.get("fajrMe",null),cat="الكل";
+
+/* ---------- routing ---------- */
+const PAGES=["home","find","join"];
+const route=()=>{
+  let h=location.hash.slice(1);
+  if(!PAGES.includes(h))h="home";
+  for(const p of PAGES)$("p-"+p).hidden=p!==h;
+  document.querySelectorAll("[data-r]").forEach(a=>{if(a.dataset.r===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
+  window.scrollTo(0,0);
+};
+window.addEventListener("hashchange",route);
+
+/* ---------- helpers ---------- */
+const rad=x=>x*Math.PI/180;
+const km=(a,b)=>{const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lng-a.lng)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
+const fmtKm=d=>d<1?[String(Math.round(d*100)*10),"متر"]:[d<10?d.toFixed(1):String(Math.round(d)),"كم"];
+const parseLoc=txt=>{const m=String(txt||"").match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null};
+const tOk=t=>t==="fajr"||/^\d{2}:\d{2}$/.test(t);
+const tLabel=t=>t==="fajr"?"يفتح مع صلاة الفجر":"يفتح من الساعة "+t+" صباحًا";
+const tKey=t=>t==="fajr"?"00:00":t;
+const isNum=v=>typeof v==="number"&&isFinite(v);
+const geo=(ok,fail)=>{if(!navigator.geolocation){fail();return}try{navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),fail,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}catch(e){fail()}};
+const icoPin='<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
+const icoGo='<svg viewBox="0 0 24 24"><path d="M3 11l18-8-8 18-2-8z"/></svg>';
+const icoDl='<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg>';
+
+/* ---------- directory ---------- */
+$("city").innerHTML='<option value="">كل المدن</option>'+CITIES.map(c=>`<option>${c}</option>`).join("");
+$("area").innerHTML='<option value="">أو اختر منطقتك</option>'+AREAS.map((a,i)=>`<option value="${i}">${a[0]}</option>`).join("");
+$("fCity").innerHTML=CITIES.map(c=>`<option>${c}</option>`).join("");
+$("fCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+const drawChips=()=>{$("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
+
+const clean=d=>{
+  if(!d||typeof d!=="object")return null;
+  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"fajr"};
+  const lat=Number(d.lat),lng=Number(d.lng);
+  if(d.lat!==""&&d.lat!=null&&isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){s.lat=lat;s.lng=lng}
+  return s.n?s:null;
+};
+const renderFind=()=>{
+  const city=$("city").value,sort=$("sort").value;
+  let list=shops.map(s=>({...s,d:me&&isNum(s.lat)?km(me,s):null}))
+    .filter(s=>(cat==="الكل"||s.c===cat)&&(!city||s.city===city));
+  if(sort==="near"&&me)list.sort((a,b)=>(a.d??1e9)-(b.d??1e9));
+  else if(sort==="name")list.sort((a,b)=>a.n.localeCompare(b.n,"ar"));
+  else list.sort((a,b)=>tKey(a.t).localeCompare(tKey(b.t)));
+  $("count").textContent=!loaded&&!shops.length?(loadErr?"تعذّر تحميل الدليل الآن. تحقق من الاتصال وحاول لاحقًا.":"جارٍ تحميل الدليل…"):list.length?`${list.length} من المحلات والجهات${city?" في "+city:""}${sort==="near"&&!me?" · حدّد موقعك ليظهر الأقرب":""}`:"";
+  if(!list.length&&!loaded&&!loadErr){$("list").innerHTML="";return}
+  $("list").innerHTML=list.length?list.map(s=>{
+    const k=s.d!=null?fmtKm(s.d):null;
+    const map=isNum(s.lat)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";
+    const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
+    return `<article class="row">
+      <div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>
+      <div><h3>${esc(s.n)}</h3>
+        <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
+        <p class="t">${esc(tLabel(s.t))}</p></div>
+      <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a><a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:'<span class="m">لم يُحدَّد موقعه</span>'}</div>
+    </article>`}).join(""):`<div class="empty"><p>${shops.length?"لا توجد نتائج في هذا البحث.":"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح مع الفجر؟ شاركه رابط الموقع ليسجّل نفسه.</p><a class="btn" href="#join">سجّل محلك</a></div>`;
+};
+const load=async()=>{
+  if(!API){loaded=true;renderFind();return}
+  try{
+    const r=await fetch(API+"?action=list",{cache:"no-store"});
+    const j=await r.json();
+    if(!j||!Array.isArray(j.shops))throw 0;
+    shops=j.shops.map(clean).filter(Boolean);store.set("fajrShops2",shops);loaded=true;
+  }catch(e){loadErr=true}
+  renderFind();
+};
+const setMe=(p,label)=>{me=p;store.set("fajrMe",p);const m=$("locMsg");m.className="locmsg ok";m.textContent=`موقعك: ${label}. المحلات مرتبة من الأقرب إليك.`;$("sort").value="near";renderFind()};
+$("useGeo").addEventListener("click",()=>{const m=$("locMsg");m.className="locmsg";m.textContent="جارٍ تحديد موقعك…";geo(p=>setMe(p,"موقعك الحالي"),()=>{m.textContent="تعذّر تحديد موقعك. اسمح للمتصفح بالوصول إلى الموقع، أو اختر منطقتك من القائمة، أو الصق إحداثياتك من خرائط قوقل."})});
+$("area").addEventListener("change",e=>{const a=AREAS[e.target.value];if(a)setMe({lat:a[1],lng:a[2]},a[0])});
+$("coords").addEventListener("change",e=>{const p=parseLoc(e.target.value);if(p)setMe(p,"الإحداثيات التي أدخلتها");else{const m=$("locMsg");m.className="locmsg";m.textContent="لم أتعرف على الإحداثيات. اضغط مطولًا على موقعك في خرائط قوقل وانسخ الأرقام، مثل: 32.8872, 13.1913"}});
+$("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;drawChips();renderFind()});
+$("city").addEventListener("change",renderFind);
+$("sort").addEventListener("change",renderFind);
+
+/* ---------- gallery ---------- */
+const gal=$("gal");
+const gStep=dir=>gal.scrollBy({left:dir*gal.clientWidth*0.8,behavior:"smooth"});
+$("gNext").addEventListener("click",()=>gStep(-1));
+$("gPrev").addEventListener("click",()=>gStep(1));
+gal.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();gStep(-1)}if(e.key==="ArrowRight"){e.preventDefault();gStep(1)}});
+
+/* ---------- logo kit ---------- */
+$("kitlist").innerHTML=KIT.map(k=>`<a href="dl/${k.f}" download="naftah-ma-alfajr-${k.f}"><span><b>${k.h}</b><small>${k.s}</small></span>${icoDl}</a>`).join("");
+$("kitJump").addEventListener("click",e=>{e.preventDefault();$("kit").scrollIntoView({behavior:"smooth",block:"start"})});
+
+/* ---------- join ---------- */
+const msg=(t,kind)=>{const m=$("msg");m.className="msg on "+kind;m.textContent=t;m.focus({preventScroll:true});m.scrollIntoView({behavior:"smooth",block:"center"})};
+if(!API){const g=$("gate");g.hidden=false;g.textContent="يُفتح التسجيل قريبًا بإذن الله. يمكنك الآن تحميل الشعار من قسم «حمّل الشعار».";$("fSubmit").disabled=true}
+$("fGeo").addEventListener("click",()=>geo(p=>{$("fLoc").value=`${p.lat.toFixed(5)}, ${p.lng.toFixed(5)}`},()=>msg("تعذّر تحديد موقعك. اسمح للمتصفح بالوصول إلى الموقع، أو افتح خرائط قوقل واضغط مطولًا على موقع محلك ثم انسخ الأرقام والصقها هنا.","err")));
+$("reg").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!API)return;
+  const v=id=>$(id).value.trim();
+  const name=v("fName"),email=v("fEmail"),locTxt=v("fLoc"),p=parseLoc(locTxt);
+  if(!name){msg("اكتب اسم المحل أو الجهة.","err");return}
+  if(locTxt&&!p){msg("لم أتعرف على موقع المحل. الصق الإحداثيات بصيغة مثل: 32.8872, 13.1913","err");return}
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg("اكتب بريدًا إلكترونيًا صحيحًا، لنتواصل معك ونرسل لك الشعار.","err");return}
+  if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر.","err");return}
+  const wants=$("fMail").checked;
+  const data={n:name,c:$("fCat").value,city:$("fCity").value,a:v("fArea"),t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,website:v("fWeb")};
+  const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
+    const j=await r.json();
+    if(!j||!j.ok)throw new Error(j&&j.error||"x");
+    e.target.reset();$("fMail").checked=true;
+    msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها.":" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
+  }catch(err){
+    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
+  }finally{b.disabled=false;b.textContent="سجّلني في الدليل"}
+});
+
+drawChips();
+if(me){const m=$("locMsg");m.className="locmsg ok";m.textContent="يُستخدم آخر موقع حدّدته. المحلات مرتبة من الأقرب إليك."}else $("sort").value="early";
+if(shops.length)loaded=true;
+renderFind();route();load();
+}
+</script>
+
+</body>
+</html>

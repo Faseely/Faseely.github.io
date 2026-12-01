@@ -1,0 +1,150 @@
+/**
+ * «نفتح مع الفجر» — الخادم الخلفي للتسجيلات (Google Apps Script)
+ *
+ * يعمل مع جدول Google: كل تسجيل جديد يُضاف صفًا في ورقة «التسجيلات».
+ * - غيّر خانة «الحالة» إلى «معتمد» ليظهر المحل في الدليل على الموقع.
+ * - إن طلب المسجّل الشعار، يُرسل إليه تلقائيًا من بريدك مع ملفات الشعار.
+ * - يصلك بريد تنبيه بكل تسجيل جديد (يمكن إيقافه من الإعدادات أدناه).
+ */
+
+// ===== الإعدادات =====
+const SITE_URL = 'https://faseely.github.io/';           // عنوان الموقع، وينتهي بـ /
+const AUTO_APPROVE = false;            // true: يظهر المحل في الدليل فور تسجيله دون مراجعة
+const NOTIFY_OWNER = true;             // true: يصلك بريد عند كل تسجيل جديد
+const SENDER_NAME = 'حملة نفتح مع الفجر';
+
+// ===== لا حاجة لتعديل ما يلي =====
+const SHEET = 'التسجيلات';
+const STATUS = { pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض' };
+const HEAD = ['تاريخ التسجيل', 'الحالة', 'اسم المحل أو الجهة', 'النشاط', 'المدينة', 'الحي',
+  'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول', 'البريد الإلكتروني', 'الهاتف',
+  'طلب الشعار بالبريد', 'أُرسل الشعار'];
+const COL = { status: 2, sent: 14 };
+
+/** شغّل هذه الدالة مرة واحدة بعد لصق الكود لتجهيز الجدول ومنح الصلاحيات. */
+function setup() {
+  const sh = sheet_();
+  sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]).setFontWeight('bold').setBackground('#0f1638').setFontColor('#ffffff');
+  sh.setFrozenRows(1);
+  sh.setRightToLeft(true);
+  const rule = SpreadsheetApp.newDataValidation()
+    .requireValueInList([STATUS.pending, STATUS.approved, STATUS.rejected], true).build();
+  sh.getRange(2, COL.status, 2000, 1).setDataValidation(rule);
+  sh.getRange(2, 7, 2000, 1).setNumberFormat('@');   // وقت الفتح نصًا
+  sh.getRange(2, 12, 2000, 1).setNumberFormat('@');  // الهاتف نصًا
+  sh.setColumnWidths(1, HEAD.length, 140);
+  // يطلب صلاحية الإرسال وجلب الملفات مسبقًا
+  MailApp.getRemainingDailyQuota();
+  UrlFetchApp.fetch(SITE_URL + 'favicon.png', { muteHttpExceptions: true });
+}
+
+/** قائمة المحلات المعتمدة للدليل (بيانات عامة فقط، بلا بريد أو هاتف). */
+function doGet(e) {
+  const cache = CacheService.getScriptCache();
+  const hit = cache.get('shops');
+  if (hit) return json_(JSON.parse(hit));
+  const rows = sheet_().getDataRange().getValues().slice(1);
+  const shops = rows.filter(r => r[1] === STATUS.approved && r[2]).map(r => ({
+    n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
+    t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || ['fajr'])[0]),
+    lat: num_(r[7]), lng: num_(r[8])
+  }));
+  const out = { ok: true, shops: shops };
+  cache.put('shops', JSON.stringify(out), 120); // يتحدّث الدليل خلال دقيقتين من أي تعديل
+  return json_(out);
+}
+
+/** استقبال تسجيل جديد من الموقع. */
+function doPost(e) {
+  let d;
+  try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'invalid' }); }
+  if (d.website) return json_({ ok: true }); // حقل فخ للبرامج الآلية
+
+  const name = txt_(d.n, 120), email = txt_(d.email, 120);
+  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid' });
+
+  const lat = Number(d.lat), lng = Number(d.lng);
+  const hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const time = d.t === 'fajr' ? 'مع صلاة الفجر' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'مع صلاة الفجر');
+  const wants = d.wantsLogo === true;
+
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let rowNo;
+  try {
+    const sh = sheet_();
+    // منع التكرار: نفس البريد ونفس الاسم خلال آخر 24 ساعة
+    const last = sh.getLastRow();
+    if (last > 1) {
+      const start = Math.max(2, last - 199);
+      const recent = sh.getRange(start, 1, last - start + 1, 11).getValues();
+      const dup = recent.some(r => String(r[10]).toLowerCase() === email.toLowerCase() && String(r[2]) === name &&
+        (new Date() - new Date(r[0])) < 864e5);
+      if (dup) return json_({ ok: true, duplicate: true });
+    }
+    sh.appendRow([new Date(), AUTO_APPROVE ? STATUS.approved : STATUS.pending, safe_(name), safe_(txt_(d.c, 40)),
+      safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
+      safe_(txt_(d.person, 80)), safe_(email), "'" + txt_(d.phone, 30), wants ? 'نعم' : 'لا', '']);
+    rowNo = sh.getLastRow();
+  } finally {
+    lock.releaseLock();
+  }
+
+  if (wants) {
+    try { sendLogo_(email, name); sheet_().getRange(rowNo, COL.sent).setValue('نعم'); }
+    catch (err) { sheet_().getRange(rowNo, COL.sent).setValue('تعذّر: ' + err.message); }
+  }
+  if (NOTIFY_OWNER) {
+    try {
+      MailApp.sendEmail({
+        to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
+        subject: 'تسجيل جديد في «نفتح مع الفجر»: ' + name,
+        htmlBody: '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px">' +
+          '<p>سجّل <b>' + esc_(name) + '</b> (' + esc_(txt_(d.city, 40)) + ') في الحملة.</p>' +
+          '<p>افتح الجدول وغيّر «الحالة» إلى «معتمد» ليظهر في الدليل:</p>' +
+          '<p><a href="' + SpreadsheetApp.getActive().getUrl() + '">فتح جدول التسجيلات</a></p></div>'
+      });
+    } catch (err) {}
+  }
+  return json_({ ok: true });
+}
+
+/** إرسال الشعار إلى المسجّل مع الملفات مرفقة. */
+function sendLogo_(to, shopName) {
+  const files = ['dl/sticker-round-4000.png', 'dl/logo-black-4000.png', 'dl/logo-white-4000.png', 'dl/logo-a4.pdf'];
+  const attachments = files.map(f => UrlFetchApp.fetch(SITE_URL + f).getBlob().setName('naftah-ma-alfajr-' + f.split('/')[1]));
+  const html =
+    '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:16px;line-height:1.8;color:#12152b">' +
+    '<p>السلام عليكم ورحمة الله،</p>' +
+    '<p>جزاكم الله خيرًا على انضمام <b>' + esc_(shopName) + '</b> إلى حملة «نفتح مع الفجر».</p>' +
+    '<p>تجدون في المرفقات شعار الحملة بجودة عالية:</p>' +
+    '<ul><li>ملصق دائري للباب أو الزجاج (يُنصح بقطر 15 إلى 20 سم).</li>' +
+    '<li>الشعار الأسود للواجهات الفاتحة، والأبيض للواجهات الداكنة واللوحات المضيئة.</li>' +
+    '<li>ورقة A4 جاهزة للطباعة.</li></ul>' +
+    '<p>وللمطابع واللوحات الكبيرة: <a href="' + SITE_URL + 'dl/logo-black.svg">ملف SVG المتجه</a>.</p>' +
+    '<p>سيظهر محلكم في الدليل بعد مراجعة البيانات: <a href="' + SITE_URL + '#find">' + SITE_URL + '</a></p>' +
+    '<p>«اللهم بارك لأمتي في بكورها»</p>' +
+    '<p>فريق حملة نفتح مع الفجر</p></div>';
+  MailApp.sendEmail({ to: to, subject: 'شعار حملة «نفتح مع الفجر»', htmlBody: html, name: SENDER_NAME, attachments: attachments });
+}
+
+/** أرسل الشعار يدويًا لمن تعذّر إرساله: حدّد صفه ثم شغّل هذه الدالة. */
+function resendLogoForSelectedRow() {
+  const sh = sheet_();
+  const r = sh.getActiveRange().getRow();
+  if (r < 2) return;
+  const v = sh.getRange(r, 1, 1, HEAD.length).getValues()[0];
+  sendLogo_(v[10], v[2]);
+  sh.getRange(r, COL.sent).setValue('نعم');
+}
+
+// ===== أدوات مساعدة =====
+function sheet_() {
+  const ss = SpreadsheetApp.getActive();
+  return ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
+}
+function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function txt_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
+function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+function num_(v) { const n = Number(v); return v === '' || !isFinite(n) ? '' : n; }
+function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
