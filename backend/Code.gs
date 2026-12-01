@@ -12,6 +12,7 @@ const SITE_URL = 'https://faseely.github.io/';           // عنوان المو�
 const AUTO_APPROVE = false;            // true: يظهر المحل في الدليل فور تسجيله دون مراجعة
 const NOTIFY_OWNER = true;             // true: يصلك بريد عند كل تسجيل جديد
 const SENDER_NAME = 'حملة نفتح مع الفجر';
+const SHEET_ID = '1xICVjzeLxRnRuYX69dAZzem_ZOTriNyhjwbtBzq5osk'; // جدول «تسجيلات نفتح مع الفجر»
 
 // ===== لا حاجة لتعديل ما يلي =====
 const SHEET = 'التسجيلات';
@@ -102,7 +103,7 @@ function doPost(e) {
         htmlBody: '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px">' +
           '<p>سجّل <b>' + esc_(name) + '</b> (' + esc_(txt_(d.city, 40)) + ') في الحملة.</p>' +
           '<p>افتح الجدول وغيّر «الحالة» إلى «معتمد» ليظهر في الدليل:</p>' +
-          '<p><a href="' + SpreadsheetApp.getActive().getUrl() + '">فتح جدول التسجيلات</a></p></div>'
+          '<p><a href="' + SpreadsheetApp.openById(SHEET_ID).getUrl() + '">فتح جدول التسجيلات</a></p></div>'
       });
     } catch (err) {}
   }
@@ -128,19 +129,23 @@ function sendLogo_(to, shopName) {
   MailApp.sendEmail({ to: to, subject: 'شعار حملة «نفتح مع الفجر»', htmlBody: html, name: SENDER_NAME, attachments: attachments });
 }
 
-/** أرسل الشعار يدويًا لمن تعذّر إرساله: حدّد صفه ثم شغّل هذه الدالة. */
-function resendLogoForSelectedRow() {
+/** يرسل الشعار لكل من طلبه ولم يصله بعد (مثلًا بعد تجاوز حد الإرسال اليومي). شغّلها من المحرر. */
+function resendPendingLogos() {
   const sh = sheet_();
-  const r = sh.getActiveRange().getRow();
-  if (r < 2) return;
-  const v = sh.getRange(r, 1, 1, HEAD.length).getValues()[0];
-  sendLogo_(v[10], v[2]);
-  sh.getRange(r, COL.sent).setValue('نعم');
+  const last = sh.getLastRow();
+  if (last < 2) return;
+  const rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
+  rows.forEach((v, i) => {
+    if (v[12] === 'نعم' && v[13] !== 'نعم' && v[10]) {
+      try { sendLogo_(v[10], v[2]); sh.getRange(i + 2, COL.sent).setValue('نعم'); }
+      catch (err) { sh.getRange(i + 2, COL.sent).setValue('تعذّر: ' + err.message); }
+    }
+  });
 }
 
 // ===== أدوات مساعدة =====
 function sheet_() {
-  const ss = SpreadsheetApp.getActive();
+  const ss = SpreadsheetApp.openById(SHEET_ID);
   return ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
