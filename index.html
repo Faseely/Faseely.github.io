@@ -27,19 +27,21 @@ PICTURE: dawn-sky hero with the user's shop photo; the "lost hours" day bar; rea
 COLOUR and TYPE: night indigo to dawn rose to gold, white paper, indigo ink; Amiri 700 display, IBM Plex Sans Arabic UI.
 LAYOUT: three pages on the hash (#home, #find, #join, owner-only #admin); top bar on desktop, bottom tab bar on phones.
 */
+:root{--ld1:#ffffff;--ld2:#f5f3f0;--ld3:#ffffff;--ld4:#12152b;--ld5:#5a5f78;--ld6:#e3e1e8;--ld7:#1f2b6e;--ld8:#1f2b6e;--ld9:#ffffff;--ld10:#1b7a4c;--ld11:#e6f4ec;--ld12:#e9e7ee;--ld13:#f6d3cb;--ld14:#fbe6e1;--ld15:#8a2f1d;--ld16:#fdecea;--ld17:#9b2a1a}
+@media(prefers-color-scheme:dark){:root{--ld1:#0b0e1f;--ld2:#11152e;--ld3:#151a38;--ld4:#eef0fa;--ld5:#a6acc8;--ld6:#272c50;--ld7:#b9c3ff;--ld8:#f5b971;--ld9:#1a1206;--ld10:#63d69d;--ld11:#11351f;--ld12:#1d2244;--ld13:#4a2a2c;--ld14:#3a2226;--ld15:#ffc3b4;--ld16:#3a1d1d;--ld17:#ffb4a6}}
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0b0e1f);--paper:light-dark(#f5f3f0,#11152e);--card:light-dark(#ffffff,#151a38);
---ink:light-dark(#12152b,#eef0fa);--mute:light-dark(#5a5f78,#a6acc8);--line:light-dark(#e3e1e8,#272c50);
---indigo:light-dark(#1f2b6e,#b9c3ff);--dawn:#ee7a5f;--gold:#f5b971;
---btn:light-dark(#1f2b6e,#f5b971);--btnink:light-dark(#ffffff,#1a1206);
---ok:light-dark(#1b7a4c,#63d69d);--okbg:light-dark(#e6f4ec,#11351f);
+--bg:var(--ld1);--paper:var(--ld2);--card:var(--ld3);
+--ink:var(--ld4);--mute:var(--ld5);--line:var(--ld6);
+--indigo:var(--ld7);--dawn:#ee7a5f;--gold:#f5b971;
+--btn:var(--ld8);--btnink:var(--ld9);
+--ok:var(--ld10);--okbg:var(--ld11);
 --sky:linear-gradient(180deg,#0f1638 0%,#22306c 38%,#5d4c86 64%,#d97a6c 86%,#f6c48d 100%);
 --serif:Amiri,"Times New Roman",serif;--sans:"IBM Plex Sans Arabic",Tahoma,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
 html{scroll-padding-top:80px}
-body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 var(--sans);overflow-x:clip}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.85 var(--sans);overflow-x:hidden;overflow-x:clip}
 h1,h2,h3{font-family:var(--serif);font-weight:700;line-height:1.35;text-wrap:balance;margin:0}
 p{margin:0 0 1em}
 a{color:inherit}
@@ -61,7 +63,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .sub{color:var(--mute);max-width:40em}
 
 /* top bar */
-.top{position:sticky;top:0;z-index:30;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top{position:sticky;top:0;z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topin{display:flex;align-items:center;gap:14px;padding:8px max(5vw,18px);max-width:1290px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:21px}
 .brand .logo{width:44px;height:44px;color:var(--indigo)}
@@ -95,9 +97,9 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .tl{margin-top:28px;display:grid;gap:18px}
 .tlrow{display:grid;grid-template-columns:7.5em minmax(0,1fr);gap:14px;align-items:center}
 .tlrow>b{font-size:15px;font-weight:700}
-.bar{position:relative;height:60px;border-radius:12px;background:light-dark(#e9e7ee,#1d2244);overflow:hidden}
+.bar{position:relative;height:60px;border-radius:12px;background:var(--ld12);overflow:hidden}
 .seg{position:absolute;top:0;bottom:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:13px;font-weight:600;line-height:1.3;padding:0 8px}
-.seg.wait{background:repeating-linear-gradient(-45deg,light-dark(#f6d3cb,#4a2a2c) 0 8px,light-dark(#fbe6e1,#3a2226) 8px 16px);color:light-dark(#8a2f1d,#ffc3b4)}
+.seg.wait{background:repeating-linear-gradient(-45deg,var(--ld13) 0 8px,var(--ld14) 8px 16px);color:var(--ld15)}
 .seg.open{background:#1f2b6e;color:#fff}
 .seg.dawn{background:linear-gradient(90deg,#1f2b6e,#5d4c86 55%,#ee7a5f);color:#fff}
 .fajr{position:absolute;top:-8px;bottom:-8px;width:2px;background:var(--dawn);inset-inline-start:15.6%}
@@ -191,10 +193,10 @@ form.reg input:not([type=checkbox]),form.reg select{min-height:48px;border:1px s
 .msg{border-radius:14px;padding:14px 16px;font-weight:600;display:none}
 .msg.on{display:block}
 .msg.ok{background:var(--okbg);color:var(--ok)}
-.msg.err{background:light-dark(#fdecea,#3a1d1d);color:light-dark(#9b2a1a,#ffb4a6)}
+.msg.err{background:var(--ld16);color:var(--ld17)}
 .kitjump{display:block;background:var(--paper);border-radius:14px;padding:12px 16px;text-decoration:none;font-weight:600;font-size:15px}
 .kitjump u{color:var(--indigo);text-underline-offset:4px}
-.hp{position:absolute!important;left:-9999px;width:1px;height:1px;overflow:hidden}
+.hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;margin:0;padding:0}
 .gate{background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px}
 .kit{position:sticky;top:90px;background:var(--paper);border-radius:22px;padding:22px;display:grid;gap:14px}
 .kit h2{font-size:24px}
@@ -235,7 +237,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 }
 @media(max-width:700px){
  .nav{display:none}
- .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;inset-inline:0;bottom:0;z-index:40;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .tabbar.four{grid-template-columns:repeat(4,1fr)}
  .tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 4px;text-decoration:none;font-size:12px;font-weight:600;color:var(--mute);min-height:58px}
  .tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -416,7 +418,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     <p>انضم إلى من يبدأ يومه مع الفجر. يظهر اسمك في الدليل، وتحصل على الشعار لتعلّقه على واجهتك.</p>
   </div></div>
   <div class="wrap band jgrid" style="padding-top:36px">
-    <form class="reg" id="reg" novalidate>
+    <form class="reg" id="reg" novalidate style="position:relative">
       <div class="gate" id="gate" hidden></div>
       <div class="msg" id="msg" role="status" tabindex="-1"></div>
       <a class="kitjump" href="#kit" id="kitJump">تريد الشعار الآن؟ <u>اضغط هنا لتحميله مباشرة</u></a>
