@@ -197,6 +197,17 @@ form.reg input:not([type=checkbox]),form.reg select{min-height:48px;border:1px s
 .kitjump{display:block;background:var(--paper);border-radius:14px;padding:12px 16px;text-decoration:none;font-weight:600;font-size:15px}
 .kitjump u{color:var(--indigo);text-underline-offset:4px}
 .hp{position:absolute!important;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none;margin:0;padding:0}
+.qlbl{display:block;font-weight:600;font-size:15px;margin-bottom:10px}
+.qlbl i{font-style:normal;color:var(--dawn)}
+.cats{display:grid;grid-template-columns:repeat(auto-fill,minmax(102px,1fr));gap:10px}
+.cat{position:relative}
+.cat input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.cat span{display:grid;justify-items:center;align-content:center;gap:6px;min-height:98px;padding:12px 6px;border:1.5px solid var(--line);border-radius:16px;background:var(--card);text-align:center;font-size:14px;font-weight:600;line-height:1.35;transition:background .15s,border-color .15s}
+.cat svg{width:32px;height:32px;stroke:var(--indigo);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.cat input:checked+span{background:var(--btn);color:var(--btnink);border-color:transparent}
+.cat input:checked+span svg{stroke:currentColor}
+.cat input:focus-visible+span{outline:3px solid var(--dawn);outline-offset:2px}
+@media(max-width:400px){.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cat span{min-height:90px;font-size:13px}}
 .gate{background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px}
 .kit{position:sticky;top:90px;background:var(--paper);border-radius:22px;padding:22px;display:grid;gap:14px}
 .kit h2{font-size:24px}
@@ -365,7 +376,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <ul class="ticks">
           <li>يرتّب المحلات من الأقرب إلى موقعك، ويعرض المسافة إلى كل محل.</li>
           <li>ينقلك بضغطة إلى موقع المحل على خرائط قوقل، أو إلى الطريق إليه.</li>
-          <li>يبيّن متى يفتح كل محل: مع الصلاة مباشرة، أو في ساعة محددة.</li>
+          <li>يبيّن متى يفتح كل محل: بعد الصلاة مباشرة، أو في ساعة محددة.</li>
         </ul>
         <a class="btn big" href="#find">ابحث عن أقرب محل</a>
       </div>
@@ -424,11 +435,12 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <a class="kitjump" href="#kit" id="kitJump">تريد الشعار الآن؟ <u>اضغط هنا لتحميله مباشرة</u></a>
       <fieldset>
         <legend>بيانات المحل أو الجهة</legend>
-        <label><span>اسم المحل أو الجهة <i>*</i></span><input id="fName" autocomplete="organization" placeholder="مثال: بقالة الهدى"></label>
-        <div class="two">
-          <label><span>النشاط <i>*</i></span><select id="fCat"></select></label>
-          <label><span>وقت بدء العمل <i>*</i></span><select id="fTime"><option value="fajr">مع صلاة الفجر مباشرة</option><option>05:30</option><option>06:00</option><option>06:30</option><option>07:00</option></select></label>
+        <div class="catq" role="radiogroup" aria-labelledby="catLbl">
+          <span class="qlbl" id="catLbl">ما نوع النشاط؟ <i>*</i></span>
+          <div class="cats" id="fCats"></div>
         </div>
+        <label><span><span id="nameLbl">اسم المحل</span> <i>*</i></span><input id="fName" autocomplete="organization" placeholder="اختر نوع النشاط أولًا، ثم اكتب الاسم هنا"></label>
+        <label><span>وقت بدء العمل <i>*</i></span><select id="fTime"><option value="fajr">من بعد صلاة الفجر مباشرة</option><option value="05:30">الساعة 05:30 صباحًا</option><option value="06:00">الساعة 06:00 صباحًا</option><option value="06:30">الساعة 06:30 صباحًا</option><option value="07:00">الساعة 07:00 صباحًا</option></select></label>
         <div class="two">
           <label><span>المدينة <i>*</i></span><select id="fCity"></select></label>
           <label>الحي أو المنطقة<select id="fArea"></select></label>
@@ -524,7 +536,7 @@ const km=(a,b)=>{const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Ma
 const fmtKm=d=>d<1?[String(Math.round(d*100)*10),"متر"]:[d<10?d.toFixed(1):String(Math.round(d)),"كم"];
 const parseLoc=txt=>{const m=String(txt||"").match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null};
 const tOk=t=>t==="fajr"||/^\d{2}:\d{2}$/.test(t);
-const tLabel=t=>t==="fajr"?"يفتح مع صلاة الفجر":"يفتح من الساعة "+t+" صباحًا";
+const tLabel=t=>t==="fajr"?"يفتح بعد صلاة الفجر مباشرة":"يفتح من الساعة "+t+" صباحًا";
 const tKey=t=>t==="fajr"?"00:00":t;
 const isNum=v=>typeof v==="number"&&isFinite(v);
 const geo=(ok,fail)=>{if(!navigator.geolocation){fail();return}try{navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),fail,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}catch(e){fail()}};
@@ -542,7 +554,24 @@ const fillJoinAreas=()=>{fillAreas($("fArea"),$("fCity").value,'<option value=""
 fillJoinAreas();
 $("fCity").addEventListener("change",fillJoinAreas);
 $("fArea").addEventListener("change",()=>{const o=$("fArea").value==="__other";$("fAreaOtherWrap").hidden=!o;if(o)$("fAreaOther").focus()});
-$("fCat").innerHTML=CATS.map(c=>`<option>${c}</option>`).join("");
+/* أنواع النشاط: أيقونة، وعنوان حقل الاسم، ومثال توضيحي */
+const CAT_UI={
+ "مواد غذائية":['<path d="M5 9h14l-1.6 10H6.6z"/><path d="M9 9l3-5 3 5"/><path d="M9.5 13v3M12 13v3M14.5 13v3"/>',"اسم المحل","مثال: بقالة الهدى"],
+ "مخابز":['<path d="M4 14c0-5 4-8 8-8s8 3 8 8v4H4z"/><path d="M9 10v4M12 9v5M15 10v4"/>',"اسم المخبز","مثال: مخبز البركة"],
+ "خضار وفواكه":['<path d="M12 7.5c-3-2-7 0-7 4.8 0 4 3 7.7 5 7.7 1 0 1.4-.5 2-.5s1 .5 2 .5c2 0 5-3.7 5-7.7 0-4.8-4-6.8-7-4.8z"/><path d="M12 7.5c0-2 1-3.5 3-4.3"/>',"اسم المحل","مثال: خضار وفواكه الحاج سالم"],
+ "صيدليات":['<rect x="4" y="4" width="16" height="16" rx="3"/><path d="M12 8v8M8 12h8"/>',"اسم الصيدلية","مثال: صيدلية الشفاء"],
+ "مكتبات وقرطاسية":['<path d="M4 5h6a2 2 0 012 2v12a2 2 0 00-2-2H4z"/><path d="M20 5h-6a2 2 0 00-2 2v12a2 2 0 012-2h6z"/>',"اسم المكتبة","مثال: مكتبة القلم والقرطاسية"],
+ "طباعة وتصوير":['<rect x="6" y="3" width="12" height="6"/><rect x="4" y="9" width="16" height="8" rx="2"/><rect x="7" y="14" width="10" height="7"/>',"اسم المحل","مثال: النبراس للطباعة والتصوير"],
+ "ملابس":['<path d="M8 4l-4 3 2 4 2-1v10h8V10l2 1 2-4-4-3c-.5 1.3-2 2-4 2s-3.5-.7-4-2z"/>',"اسم المحل","مثال: عالم الطفولة للملابس"],
+ "مقاهي":['<path d="M4 10h12v4a5 5 0 01-5 5H9a5 5 0 01-5-5z"/><path d="M16 11h2a2 2 0 010 4h-2"/><path d="M8 3.5v3M12 3.5v3"/>',"اسم المقهى","مثال: مقهى أول النهار"],
+ "جهات حكومية":['<path d="M3 10l9-5 9 5"/><path d="M5 10v8M9 10v8M15 10v8M19 10v8M3 20h18"/>',"اسم الجهة","مثال: مكتب السجل المدني – فرع سوق الجمعة"],
+ "مدارس وجامعات":['<path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11v5c3 2 9 2 12 0v-5"/><path d="M22 9v5"/>',"اسم المدرسة أو الجامعة","مثال: مدرسة الفجر الابتدائية"],
+ "أخرى":['<path d="M4 9l1.5-5h13L20 9"/><path d="M4 9h16v1.5a2.7 2.7 0 01-5.3.8 2.7 2.7 0 01-5.4 0A2.7 2.7 0 014 10.5z"/><path d="M5 13v7h14v-7"/><path d="M10 20v-4h4v4"/>',"اسم المحل أو الجهة","مثال: ورشة الأمانة لصيانة السيارات"]
+};
+$("fCats").innerHTML=CATS.map((c,i)=>`<label class="cat"><input type="radio" name="fCat" value="${esc(c)}" id="cat${i}"><span><svg viewBox="0 0 24 24" aria-hidden="true">${CAT_UI[c][0]}</svg>${esc(c)}</span></label>`).join("");
+const catVal=()=>{const r=document.querySelector('input[name="fCat"]:checked');return r?r.value:""};
+const syncName=()=>{const u=CAT_UI[catVal()];$("nameLbl").textContent=u?u[1]:"اسم المحل";$("fName").placeholder=u?u[2]:"اختر نوع النشاط أولًا، ثم اكتب الاسم هنا"};
+$("fCats").addEventListener("change",syncName);
 const drawChips=()=>{$("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
 
 const clean=d=>{
@@ -616,18 +645,19 @@ $("reg").addEventListener("submit",async e=>{
   if(!API)return;
   const v=id=>$(id).value.trim();
   const name=v("fName"),email=v("fEmail"),locTxt=v("fLoc"),p=parseLoc(locTxt);
-  if(!name){msg("اكتب اسم المحل أو الجهة.","err");return}
+  if(!catVal()){msg("اختر نوع النشاط أولًا.","err");return}
+  if(!name){msg("اكتب "+$("nameLbl").textContent+".","err");$("fName").focus();return}
   if(locTxt&&!p){msg("لم أتعرف على موقع المحل. الصق الإحداثيات بصيغة مثل: 32.8872, 13.1913","err");return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg("اكتب بريدًا إلكترونيًا صحيحًا، لنتواصل معك ونرسل لك الشعار.","err");return}
   if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر.","err");return}
   const wants=$("fMail").checked;
-  const data={n:name,c:$("fCat").value,city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,website:v("fWeb")};
+  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,website:v("fWeb")};
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
     const j=await r.json();
     if(!j||!j.ok)throw new Error(j&&j.error||"x");
-    e.target.reset();$("fMail").checked=true;fillJoinAreas();
+    e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();
     msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها.":" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
   }catch(err){
     msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");

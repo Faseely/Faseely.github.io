@@ -66,7 +66,7 @@ function doPost(e) {
 
   const lat = Number(d.lat), lng = Number(d.lng);
   const hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
-  const time = d.t === 'fajr' ? 'مع صلاة الفجر' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'مع صلاة الفجر');
+  const time = d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
   const wants = d.wantsLogo === true;
 
   const lock = LockService.getScriptLock();
