@@ -60,6 +60,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'invalid' }); }
   if (d.website) return json_({ ok: true }); // حقل فخ للبرامج الآلية
+  if (d.kind === 'contact') return handleContact_(d);
 
   const name = txt_(d.n, 120), email = txt_(d.email, 120);
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid' });
@@ -141,6 +142,58 @@ function resendPendingLogos() {
       catch (err) { sh.getRange(i + 2, COL.sent).setValue('تعذّر: ' + err.message); }
     }
   });
+}
+
+// ===== ركن التواصل =====
+const CONTACT_SHEET = 'التواصل';
+const CONTACT_HEAD = ['التاريخ', 'النوع', 'الاسم', 'وسيلة التواصل', 'المحل أو الجهة المعنية', 'الرسالة', 'الحالة'];
+const CONTACT_TYPES = ['اقتراح أو فكرة', 'مساهمة أو تطوير', 'إبلاغ عن معلومة غير صحيحة', 'اقتراح محل يفتح مع الفجر', 'تعديل أو حذف بيانات محلي', 'أخرى'];
+
+function contactSheet_() {
+  const ss = SpreadsheetApp.openById(SHEET_ID);
+  let sh = ss.getSheetByName(CONTACT_SHEET);
+  if (!sh) {
+    sh = ss.insertSheet(CONTACT_SHEET);
+    sh.getRange(1, 1, 1, CONTACT_HEAD.length).setValues([CONTACT_HEAD]).setFontWeight('bold').setBackground('#0f1638').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.setRightToLeft(true);
+    const rule = SpreadsheetApp.newDataValidation().requireValueInList(['جديد', 'قيد المتابعة', 'تمت المعالجة'], true).build();
+    sh.getRange(2, 7, 2000, 1).setDataValidation(rule);
+    sh.setColumnWidths(1, 5, 150);
+    sh.setColumnWidth(6, 420);
+  }
+  return sh;
+}
+
+/** رسالة من صفحة «تواصل معنا»: تُحفظ في ورقة «التواصل» ويصلك بها بريد. */
+function handleContact_(d) {
+  const msg = String(d.message == null ? '' : d.message).trim().slice(0, 2000);
+  if (!msg) return json_({ ok: false, error: 'invalid' });
+  const type = CONTACT_TYPES.indexOf(d.type) >= 0 ? d.type : 'أخرى';
+  const name = txt_(d.name, 80), reach = txt_(d.reach, 120), shop = txt_(d.shop, 120);
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    contactSheet_().appendRow([new Date(), type, safe_(name), safe_(reach), safe_(shop), safe_(msg), 'جديد']);
+  } finally {
+    lock.releaseLock();
+  }
+  if (NOTIFY_OWNER) {
+    try {
+      const mail = {
+        to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
+        subject: 'رسالة جديدة (' + type + ') — نفتح مع الفجر',
+        htmlBody: '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px;line-height:1.8">' +
+          '<p><b>' + esc_(type) + '</b></p>' + (shop ? '<p>المحل أو الجهة: ' + esc_(shop) + '</p>' : '') +
+          '<p style="white-space:pre-wrap">' + esc_(msg) + '</p>' +
+          '<p>من: ' + esc_(name || '—') + ' · ' + esc_(reach || 'لم يترك وسيلة تواصل') + '</p>' +
+          '<p><a href="' + SpreadsheetApp.openById(SHEET_ID).getUrl() + '">فتح الجدول</a></p></div>'
+      };
+      if (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(reach)) mail.replyTo = reach;
+      MailApp.sendEmail(mail);
+    } catch (err) {}
+  }
+  return json_({ ok: true });
 }
 
 // ===== أدوات مساعدة =====
