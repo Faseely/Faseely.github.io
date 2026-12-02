@@ -67,7 +67,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .top{position:sticky;top:0;z-index:30;background:var(--bg);background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
 .topin{display:flex;align-items:center;gap:14px;padding:8px max(5vw,18px);max-width:1290px;margin:0 auto}
 .brand{display:flex;align-items:center;gap:10px;text-decoration:none;font-family:var(--serif);font-weight:700;font-size:21px}
-.brand .logo{width:44px;height:44px;color:var(--indigo)}
+.brand picture,.brand img{display:block;width:50px;height:50px}
 .nav{margin-inline-start:auto;display:flex;gap:4px}
 .nav a{text-decoration:none;padding:0 14px;min-height:44px;display:inline-flex;align-items:center;border-radius:999px;font-weight:500;font-size:15px}
 .nav a[aria-current=page]{background:var(--paper)}
@@ -114,7 +114,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .sign.s24{background:#0d1a14;color:#7ff0b0;box-shadow:inset 0 0 0 2px #1f5a3d}
 .sign.s24 strong{font-family:var(--sans);font-size:clamp(40px,5vw,60px);line-height:1;text-shadow:0 0 18px #3ee08a88}
 .sign.sf{background:#0b1030;color:#fff;box-shadow:inset 0 0 0 2px #2b356e}
-.sign.sf .logo{width:150px;height:150px;filter:drop-shadow(0 0 14px #ffffff55)}
+.sign.sf img{width:160px;height:160px;filter:drop-shadow(0 0 18px #ffffff40)}
 .sign small{font-size:14px;opacity:.8}
 .signtxt{align-self:center}
 .signtxt p{color:var(--mute)}
@@ -238,7 +238,7 @@ textarea.emails{width:100%;min-height:90px;border:1px solid var(--line);border-r
 
 footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15px}
 .fin{max-width:1200px;margin:0 auto;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
-.fin .logo{width:64px;height:64px;color:#fff}
+.fin .logo{width:72px;height:72px;color:#fff}
 .fin p{margin:0;max-width:44em}
 
 @media(max-width:900px){
@@ -262,7 +262,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
  .stats{grid-template-columns:1fr 1fr 1fr;gap:8px}.stat{padding:12px}.stat b{font-size:28px}
  .tlrow{grid-template-columns:1fr;gap:6px}.axis{margin-inline-start:0}
  .axis span:nth-child(even){display:none}
- .sign{min-height:180px;padding:18px}.sign.sf .logo{width:110px;height:110px}
+ .sign{min-height:180px;padding:18px}.sign.sf img{width:120px;height:120px}
 }
 @media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mute);font-size:13px}.stack td:empty{display:none}}
 @media(prefers-reduced-motion:no-preference){.page:not([hidden]){animation:in .45s ease-out}@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}}
@@ -273,7 +273,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 
 <header class="top">
   <div class="topin">
-    <a class="brand" href="#home"><span class="logo" aria-hidden="true"></span>نفتح مع الفجر</a>
+    <a class="brand" href="#home"><picture><source srcset="logo-white.svg" media="(prefers-color-scheme: dark)"><img src="logo-color.svg" alt="" width="50" height="50"></picture>نفتح مع الفجر</a>
     <nav class="nav" aria-label="الصفحات">
       <a href="#home" data-r="home">الفكرة</a>
       <a href="#find" data-r="find">ابحث عن محل</a>
@@ -344,7 +344,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <h2 class="h2">لافتة جديدة بجانب «مفتوح 24 ساعة»</h2>
       <div class="signs">
         <div class="sign s24"><strong>24</strong><span>ساعة مفتوح</span><small>صيدليات ومحطات وقود</small></div>
-        <div class="sign sf"><span class="logo" aria-label="شعار نفتح مع الفجر"></span><small>من يبدأ دوامه مع الفجر</small></div>
+        <div class="sign sf"><img src="sticker-round.svg" alt="ملصق حملة نفتح مع الفجر"><small>من يبدأ دوامه مع الفجر</small></div>
         <div class="signtxt">
           <p>تعلّق بعض الصيدليات لافتة «مفتوح 24 ساعة» ليعرف الناس أنها لا تغلق أبوابها. لكن أغلب المحلات والجهات لا تعمل طوال اليوم، ولا يُطلب منها ذلك.</p>
           <p>شعار «نفتح مع الفجر» لهذه الجهات: يكفي أن تبدأ يومك من أوله. يراه المارّ على الواجهة فيعرف أن هذا المكان مفتوح بعد الصلاة، ويجده في الدليل من يبحث عنه.</p>
@@ -510,10 +510,11 @@ const LY=[["طرابلس",32.887,13.191,["أبو ستة","أبو سليم","أب
 const CITIES=LY.map(c=>c[0]);
 const cityOf=n=>LY.find(c=>c[0]===n);
 const KIT=[
- {f:"sticker-round-4000.png",h:"ملصق دائري للباب",s:"PNG · 4000 بكسل · خلفية داكنة"},
- {f:"logo-black-4000.png",h:"الشعار الأسود",s:"PNG شفاف · للواجهات الفاتحة"},
+ {f:"sticker-round-4000.png",h:"ملصق دائري للباب",s:"PNG · 4000 بكسل · خلفية بيضاء بإطار"},
+ {f:"logo-color-4000.png",h:"الشعار الملوّن",s:"PNG شفاف · للواجهات الفاتحة والمطبوعات"},
  {f:"logo-white-4000.png",h:"الشعار الأبيض",s:"PNG شفاف · للزجاج والواجهات الداكنة"},
- {f:"logo-black.svg",h:"ملف متجه للمطابع",s:"SVG · يُكبَّر دون فقدان الجودة"},
+ {f:"logo-black-4000.png",h:"الشعار بلون واحد",s:"PNG شفاف · للطباعة بالأسود"},
+ {f:"logo-color.svg",h:"ملف متجه للمطابع",s:"SVG ملوّن · يُكبَّر دون فقدان الجودة"},
  {f:"logo-a4.pdf",h:"ورقة A4 للطباعة",s:"PDF · جاهز للطابعة المنزلية"}
 ];
 
