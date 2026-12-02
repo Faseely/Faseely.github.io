@@ -17,15 +17,15 @@
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="preload" href="fonts/ts-safaa-bold.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="fonts/ts-safaa-regular.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-arabic-arabic-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/noto-sans-arabic-arabic-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="fonts/fonts.css">
 <style>
 /*
-VOICE: an editorial campaign site: calm, dignified, persuasive; one Arabic family (TS Safaa) in five weights: bold display, regular text, light leads.
+VOICE: an editorial campaign site: calm, dignified, persuasive; Calibri where installed, Noto Sans Arabic elsewhere.
 IDEA: the morning prayer timetable, a day bar where the hours after Fajr sit closed and the campaign opens them.
 PICTURE: dawn-sky hero with the user's shop photo; the "lost hours" day bar; real street mock-ups in a swipe gallery.
-COLOUR and TYPE: night indigo to dawn rose to gold, white paper, indigo ink; TS Safaa throughout.
+COLOUR and TYPE: night indigo to dawn rose to gold, white paper, indigo ink; Calibri / Noto Sans Arabic throughout.
 LAYOUT: three pages on the hash (#home, #find, #join, owner-only #admin); top bar on desktop, bottom tab bar on phones.
 */
 :root{--ld1:#ffffff;--ld2:#f5f3f0;--ld3:#ffffff;--ld4:#12152b;--ld5:#5a5f78;--ld6:#e3e1e8;--ld7:#1f2b6e;--ld8:#1f2b6e;--ld9:#ffffff;--ld10:#1b7a4c;--ld11:#e6f4ec;--ld12:#e9e7ee;--ld13:#f6d3cb;--ld14:#fbe6e1;--ld15:#8a2f1d;--ld16:#fdecea;--ld17:#9b2a1a}
@@ -37,7 +37,7 @@ LAYOUT: three pages on the hash (#home, #find, #join, owner-only #admin); top ba
 --btn:var(--ld8);--btnink:var(--ld9);
 --ok:var(--ld10);--okbg:var(--ld11);
 --sky:linear-gradient(180deg,#0f1638 0%,#22306c 38%,#5d4c86 64%,#d97a6c 86%,#f6c48d 100%);
---serif:"TS Safaa",Tahoma,"Segoe UI",sans-serif;--sans:"TS Safaa",Tahoma,"Segoe UI",sans-serif}
+--serif:Calibri,"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif;--sans:Calibri,"Noto Sans Arabic",Tahoma,"Segoe UI",sans-serif}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -84,8 +84,17 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .hbtns{grid-area:b;align-self:start;display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
 .hbtns .btn{background:#fff;color:#141a40}.hbtns .btn.ghost{background:transparent;color:#fff}
 .hfig{grid-area:f;margin:0;position:relative}
-.hfig img{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:22px;box-shadow:0 30px 60px -20px #0009;display:block}
-.cap{position:absolute;inset-block-end:14px;inset-inline-start:14px;background:#0b0e1fcc;color:#fff;font-size:13px;padding:4px 12px;border-radius:999px}
+.slides{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px #0009;background:#0b0e1f;touch-action:pan-y}
+.slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease}
+.slides img.on{opacity:1;z-index:1}
+.slides::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(to top,#0b0e1fcc 0%,transparent 38%);pointer-events:none}
+.scap{position:absolute;z-index:3;inset-inline:16px;bottom:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:500;line-height:1.5;text-shadow:0 1px 6px #0008}
+.tag2{background:#ffffff26;backdrop-filter:blur(4px);font-size:12px;padding:2px 10px;border-radius:999px;text-shadow:none}
+.dots{position:absolute;z-index:3;bottom:8px;inset-inline:0;display:flex;justify-content:center;gap:2px}
+.dots button{width:32px;height:32px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
+.dots button::before{content:"";width:8px;height:8px;border-radius:999px;background:#ffffff80;transition:width .3s,background .3s}
+.dots button[aria-current=true]::before{width:24px;background:#fff}
+@media(prefers-reduced-motion:no-preference){.slides img.on{animation:kb 7s ease-out both}@keyframes kb{from{transform:scale(1.07)}to{transform:scale(1)}}}
 
 /* story */
 .story p{font-size:clamp(18px,1.7vw,20px)}
@@ -292,9 +301,15 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <h1>يمتلئ المسجد مع الفجر، فلتُفتح الأبواب معه</h1>
         <p class="lede">دعوة إلى المحلات والجهات الحكومية والخاصة أن تبدأ دوامها من الفجر، ودليل يعرّفك بمن يفتح أبوابه في أول النهار، لتقضي حاجتك في وقت البركة.</p>
       </div>
-      <figure class="hfig">
-        <img src="img/nibras.jpg" alt="واجهة مطبعة تحمل شعار نفتح مع الفجر بجانب اسمها">
-        <span class="cap">تصوّر توضيحي</span>
+      <figure class="hfig" id="show" aria-roledescription="عرض صور" aria-label="صور توضيحية للحملة">
+        <div class="slides" id="slides">
+          <img class="on" src="img/nibras.jpg" alt="مطبعة تحمل شعار الحملة على واجهتها" data-cap="مطبعة ومركز تصوير يستقبل الناس قبل الدوام">
+          <img src="img/clothes.jpg" alt="محل ملابس أطفال يحمل الشعار على لوحته" data-cap="محل ملابس يضع الشعار بجانب اسمه">
+          <img src="img/civil.jpg" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" data-cap="جهة حكومية تستقبل المعاملات بعد صلاة الفجر">
+          <img src="img/school.jpg" alt="بوابة مدرسة وبجانبها لافتة الحملة" data-cap="مدرسة تستقبل التلاميذ مع أول النهار">
+        </div>
+        <figcaption class="scap"><span class="tag2">تصوّر توضيحي</span><span id="slideCap" aria-live="polite">مطبعة ومركز تصوير يستقبل الناس قبل الدوام</span></figcaption>
+        <div class="dots" id="dots" role="group" aria-label="اختيار الصورة"></div>
       </figure>
       <div class="hbtns">
         <a class="btn big" href="#find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث عن أقرب محل</a>
@@ -353,20 +368,6 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     </div>
   </div>
 
-  <div class="band paper">
-    <div class="wrap">
-      <div class="ghead">
-        <div><h2 class="h2">كيف تبدو الحملة في الشارع؟</h2><p class="imgnote">صور تخيّلية توضّح الفكرة، وليست جهات مشاركة فعلًا.</p></div>
-        <div class="gnav"><button type="button" id="gPrev" aria-label="السابق"><svg viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></svg></button><button type="button" id="gNext" aria-label="التالي"><svg viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></svg></button></div>
-      </div>
-      <div class="gal" id="gal" tabindex="0" aria-label="معرض الصور">
-        <figure><img src="img/clothes.jpg" alt="محل ملابس أطفال يحمل الشعار على لوحته" loading="lazy"><figcaption><b>محل ملابس</b><span>يضع الشعار بجانب اسمه على اللوحة المضيئة.</span></figcaption></figure>
-        <figure><img src="img/nibras.jpg" alt="مطبعة تحمل الشعار" loading="lazy"><figcaption><b>مطبعة ومركز تصوير</b><span>يستقبل الطلاب والموظفين قبل بداية الدوام.</span></figcaption></figure>
-        <figure><img src="img/civil.jpg" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" loading="lazy"><figcaption><b>جهة حكومية</b><span>تستقبل معاملات المواطنين من صلاة الفجر.</span></figcaption></figure>
-        <figure><img src="img/school.jpg" alt="بوابة مدرسة وبجانبها لافتة الحملة" loading="lazy"><figcaption><b>مدرسة</b><span>تستقبل التلاميذ مع الفجر لطابور الصباح والنشاط الباكر.</span></figcaption></figure>
-      </div>
-    </div>
-  </div>
 
   <div class="band">
     <div class="wrap pgrid">
@@ -627,12 +628,20 @@ $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)
 $("city").addEventListener("change",renderFind);
 $("sort").addEventListener("change",renderFind);
 
-/* ---------- gallery ---------- */
-const gal=$("gal");
-const gStep=dir=>gal.scrollBy({left:dir*gal.clientWidth*0.8,behavior:"smooth"});
-$("gNext").addEventListener("click",()=>gStep(-1));
-$("gPrev").addEventListener("click",()=>gStep(1));
-gal.addEventListener("keydown",e=>{if(e.key==="ArrowLeft"){e.preventDefault();gStep(-1)}if(e.key==="ArrowRight"){e.preventDefault();gStep(1)}});
+/* ---------- hero slideshow ---------- */
+{
+const imgs=[...$("slides").querySelectorAll("img")],cap=$("slideCap"),dots=$("dots");
+const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
+let cur=0,timer=null;
+dots.innerHTML=imgs.map((_,i)=>`<button type="button" aria-label="الصورة ${i+1}" aria-current="${i===0}"></button>`).join("");
+const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((im,k)=>{im.classList.toggle("on",k===cur);if(k===cur){im.style.animation="none";void im.offsetWidth;im.style.animation=""}});cap.textContent=imgs[cur].dataset.cap;[...dots.children].forEach((d,k)=>d.setAttribute("aria-current",k===cur))};
+const play=()=>{clearInterval(timer);if(!reduce)timer=setInterval(()=>{if(!document.hidden&&!$("p-home").hidden)show(cur+1)},4500)};
+dots.addEventListener("click",e=>{const d=e.target.closest("button");if(!d)return;show([...dots.children].indexOf(d));play()});
+let x0=null;
+$("slides").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
+$("slides").addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40){show(cur+(dx>0?1:-1));play()}});
+play();
+}
 
 /* ---------- logo kit ---------- */
 $("kitlist").innerHTML=KIT.map(k=>`<a href="dl/${k.f}" download="naftah-ma-alfajr-${k.f}"><span><b>${k.h}</b><small>${k.s}</small></span>${icoDl}</a>`).join("");
