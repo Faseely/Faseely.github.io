@@ -19,7 +19,8 @@ const SHEET = 'التسجيلات';
 const STATUS = { pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض' };
 const HEAD = ['تاريخ التسجيل', 'الحالة', 'اسم المحل أو الجهة', 'النشاط', 'المدينة', 'الحي',
   'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول', 'البريد الإلكتروني', 'الهاتف',
-  'طلب الشعار بالبريد', 'أُرسل الشعار'];
+  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر'];
+const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const COL = { status: 2, sent: 14 };
 
 /** شغّل هذه الدالة مرة واحدة بعد لصق الكود لتجهيز الجدول ومنح الصلاحيات. */
@@ -47,8 +48,9 @@ function doGet(e) {
   const rows = sheet_().getDataRange().getValues().slice(1);
   const shops = rows.filter(r => r[1] === STATUS.approved && r[2]).map(r => ({
     n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
-    t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || ['fajr'])[0]),
-    lat: num_(r[7]), lng: num_(r[8])
+    t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
+    lat: num_(r[7]), lng: num_(r[8]),
+    days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : ''
   }));
   const out = { ok: true, shops: shops };
   cache.put('shops', JSON.stringify(out), 120); // يتحدّث الدليل خلال دقيقتين من أي تعديل
@@ -69,6 +71,8 @@ function doPost(e) {
   const hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
   const time = d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
   const wants = d.wantsLogo === true;
+  const dayList = String(d.days || '').split(/[،,]\s*/).map(x => x.trim()).filter(x => DAYS.indexOf(x) >= 0);
+  const days = d.days === 'كل يوم' || dayList.length === 7 ? 'كل يوم' : dayList.join('، ');
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
@@ -86,7 +90,8 @@ function doPost(e) {
     }
     sh.appendRow([new Date(), AUTO_APPROVE ? STATUS.approved : STATUS.pending, safe_(name), safe_(txt_(d.c, 40)),
       safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
-      safe_(txt_(d.person, 80)), safe_(email), "'" + txt_(d.phone, 30), wants ? 'نعم' : 'لا', '']);
+      safe_(txt_(d.person, 80)), safe_(email), "'" + txt_(d.phone, 30), wants ? 'نعم' : 'لا', '',
+      days, safe_(txt_(d.note, 160)), 'صاحب المحل']);
     rowNo = sh.getLastRow();
   } finally {
     lock.releaseLock();
