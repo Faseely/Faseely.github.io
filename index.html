@@ -84,7 +84,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .hbtns{grid-area:b;align-self:start;display:flex;gap:12px;flex-wrap:wrap;margin-top:8px}
 .hbtns .btn{background:#fff;color:#141a40}.hbtns .btn.ghost{background:transparent;color:#fff}
 .hfig{grid-area:f;margin:0;position:relative}
-.slides{position:relative;aspect-ratio:4/3;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px #0009;background:#0b0e1f;touch-action:pan-y}
+.slides{position:relative;aspect-ratio:3/2;border-radius:22px;overflow:hidden;box-shadow:0 30px 60px -20px #0009;background:#0b0e1f;touch-action:pan-y}
 .slides img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.1s ease}
 .slides img.on{opacity:1;z-index:1}
 .slides::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(to top,#0b0e1fcc 0%,transparent 38%);pointer-events:none}
@@ -303,12 +303,14 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       </div>
       <figure class="hfig" id="show" aria-roledescription="عرض صور" aria-label="صور توضيحية للحملة">
         <div class="slides" id="slides">
-          <img class="on" src="img/nibras.jpg" alt="مطبعة تحمل شعار الحملة على واجهتها" data-cap="مطبعة ومركز تصوير يستقبل الناس قبل الدوام">
-          <img src="img/clothes.jpg" alt="محل ملابس أطفال يحمل الشعار على لوحته" data-cap="محل ملابس يضع الشعار بجانب اسمه">
-          <img src="img/civil.jpg" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" data-cap="جهة حكومية تستقبل المعاملات بعد صلاة الفجر">
-          <img src="img/school.jpg" alt="بوابة مدرسة وبجانبها لافتة الحملة" data-cap="مدرسة تستقبل التلاميذ مع أول النهار">
+          <img class="on" src="img/grocer-2.jpg" alt="محل خضروات وفواكه يحمل شعار الحملة، والمصلّون يشترون منه" data-cap="محل خضروات وفواكه يستقبل المصلّين بعد صلاة الفجر">
+          <img src="img/bakery-2.jpg" alt="مخبز وحلويات يحمل شعار الحملة على واجهته" data-cap="مخبز وحلويات يفتح أبوابه مع أول النهار" loading="lazy">
+          <img src="img/clothes-2.jpg" alt="محل ملابس أطفال يحمل شعار الحملة على لوحته" data-cap="محل ملابس يضع الشعار بجانب اسمه" loading="lazy">
+          <img src="img/gym-2.jpg" alt="نادٍ رياضي يحمل شعار الحملة على لوحته" data-cap="نادٍ رياضي يستقبل روّاده بعد صلاة الفجر" loading="lazy">
+          <img src="img/civil-2.jpg" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" data-cap="جهة حكومية تستقبل المعاملات بعد صلاة الفجر" loading="lazy">
+          <img src="img/school-2.jpg" alt="بوابة مدرسة وبجانبها لافتة الحملة" data-cap="مدرسة تستقبل التلاميذ مع أول النهار" loading="lazy">
         </div>
-        <figcaption class="scap"><span class="tag2">تصوّر توضيحي</span><span id="slideCap" aria-live="polite">مطبعة ومركز تصوير يستقبل الناس قبل الدوام</span></figcaption>
+        <figcaption class="scap"><span class="tag2">تصوّر توضيحي</span><span id="slideCap" aria-live="polite">محل خضروات وفواكه يستقبل المصلّين بعد صلاة الفجر</span></figcaption>
         <div class="dots" id="dots" role="group" aria-label="اختيار الصورة"></div>
       </figure>
       <div class="hbtns">
@@ -371,7 +373,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 
   <div class="band">
     <div class="wrap pgrid">
-      <img src="img/phone.jpg" alt="الدليل معروضًا على شاشة هاتف" loading="lazy">
+      <img src="img/phone-2.jpg" alt="الدليل معروضًا على شاشة هاتف" loading="lazy">
       <div>
         <h2 class="h2">دليل يعرّفك بمن يفتح الآن</h2>
         <p class="sub">المشكلة اليوم ليست في غياب المحلات التي تفتح مبكرًا، بل في أننا لا نعرفها. لذلك يجمعها الدليل في مكان واحد.</p>
