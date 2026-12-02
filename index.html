@@ -8,6 +8,7 @@
 <meta name="theme-color" content="#0f1638">
 <link rel="icon" type="image/png" href="favicon.png">
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
 <meta property="og:locale" content="ar_LY">
 <meta property="og:title" content="نفتح مع الفجر">
@@ -222,6 +223,29 @@ form.reg input:not([type=checkbox]),form.reg select{min-height:48px;border:1px s
 .cat input:checked+span svg{stroke:currentColor}
 .cat input:focus-visible+span{outline:3px solid var(--dawn);outline-offset:2px}
 @media(max-width:400px){.cats{grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.cat span{min-height:90px;font-size:13px}}
+.joined{flex-basis:100%;margin:6px 0 0;font-size:15px;color:#eef1fb}
+.joined b{font-size:18px}
+.cbtns{display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-top:10px}
+.closing .cbtns .btn{margin-top:0}
+.closing .btn.ghost{background:transparent;color:#fff}
+form.reg textarea{min-height:140px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:12px 14px;width:100%;resize:vertical;font:inherit;font-weight:400;line-height:1.7}
+.pills{display:flex;flex-wrap:wrap;gap:8px}
+.pill{position:relative}
+.pill input{position:absolute;inset:0;width:100%;height:100%;opacity:0;margin:0;cursor:pointer}
+.pill span{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1.5px solid var(--line);border-radius:999px;background:var(--card);font-size:15px;font-weight:500}
+.pill input:checked+span{background:var(--btn);color:var(--btnink);border-color:transparent}
+.pill input:focus-visible+span{outline:3px solid var(--dawn);outline-offset:2px}
+.faq{gap:0}
+.faq h2{margin-bottom:8px}
+.faq details{border-top:1px solid var(--line);padding:12px 0}
+.faq summary{cursor:pointer;font-weight:500;list-style:none;display:flex;justify-content:space-between;gap:12px;min-height:30px}
+.faq summary::-webkit-details-marker{display:none}
+.faq summary::after{content:"+";color:var(--dawn);font-weight:700;font-size:20px;line-height:1}
+.faq details[open] summary::after{content:"−"}
+.faq details p{margin:8px 0 0;color:var(--mute);font-size:15px}
+.faq .btn{margin-top:14px}
+.rowlinks{margin:2px 0 0;font-size:14px;color:var(--mute)}
+.lnk{background:none;border:0;padding:6px 0;min-height:32px;color:var(--indigo);font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
 .gate{background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px}
 .kit{position:sticky;top:90px;background:var(--paper);border-radius:22px;padding:22px;display:grid;gap:14px}
 .kit h2{font-size:24px}
@@ -262,7 +286,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 }
 @media(max-width:700px){
  .nav{display:none}
- .tabbar{display:grid;grid-template-columns:repeat(3,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .tabbar.four{grid-template-columns:repeat(4,1fr)}
  .tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 4px;text-decoration:none;font-size:12px;font-weight:500;color:var(--mute);min-height:58px}
  .tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -290,6 +314,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     <nav class="nav" aria-label="الصفحات">
       <a href="#home" data-r="home">الفكرة</a>
       <a href="#find" data-r="find">ابحث عن محل</a>
+      <a href="#contact" data-r="contact">تواصل معنا</a>
       <a href="#join" data-r="join" class="cta">سجّل محلك</a>
     </nav>
   </div>
@@ -323,6 +348,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <div class="hbtns">
         <a class="btn big" href="#find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث عن أقرب محل</a>
         <a class="btn big ghost" href="#join">سجّل محلك أو جهتك</a>
+        <p class="joined" id="joined" hidden></p>
       </div>
     </div>
   </div>
@@ -398,7 +424,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     <div class="wrap narrow">
       <h2>كن أول من يفتح مع الفجر في حيّك</h2>
       <p>سجّل محلك أو جهتك في الدليل، وحمّل الشعار لتعلّقه على واجهتك. والفكرة ملك لكل من أراد أن يحملها ويطوّرها.</p>
-      <a class="btn big" href="#join">شارك وسجّل الآن</a>
+      <div class="cbtns"><a class="btn big" href="#join">سجّل محلك الآن</a><button class="btn big ghost" type="button" data-share-campaign>شارك الحملة</button></div>
     </div>
   </div>
 </section>
@@ -489,12 +515,48 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
   </div>
 </section>
 
+<!-- ============ CONTACT ============ -->
+<section class="page" id="p-contact" hidden>
+  <div class="phead"><div class="wrap">
+    <h1>تواصل معنا</h1>
+    <p>عندك اقتراح، أو تحب تساهم في تطوير الحملة، أو لقيت معلومة غير صحيحة في الدليل؟ اكتب لنا، فكل رسالة تصل إلى فريق الحملة.</p>
+  </div></div>
+  <div class="wrap band jgrid" style="padding-top:36px">
+    <form class="reg" id="cform" novalidate style="position:relative">
+      <div class="msg" id="cmsg" role="status" tabindex="-1"></div>
+      <div class="catq" role="radiogroup" aria-labelledby="ctLbl">
+        <span class="qlbl" id="ctLbl">موضوع رسالتك <i>*</i></span>
+        <div class="pills" id="cTypes"></div>
+      </div>
+      <label id="cShopWrap" hidden><span id="cShopLbl">اسم المحل أو الجهة</span><input id="cShop"></label>
+      <label><span>رسالتك <i>*</i></span><textarea id="cMsg" rows="6" placeholder="اكتب رسالتك"></textarea></label>
+      <div class="two">
+        <label>اسمك (اختياري)<input id="cName" autocomplete="name"></label>
+        <label>بريدك أو رقم هاتفك (اختياري)<input id="cReach" autocomplete="email" dir="auto" placeholder="لنردّ عليك إن احتجنا"></label>
+      </div>
+      <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="cWeb" tabindex="-1" autocomplete="off"></label>
+      <button class="btn big" type="submit" id="cSubmit">أرسل الرسالة</button>
+      <p class="hint">لا تُنشر رسائلك ولا بيانات تواصلك، وتصل إلى فريق الحملة وحده.</p>
+    </form>
+    <aside class="kit faq">
+      <h2>أسئلة شائعة</h2>
+      <details><summary>هل التسجيل في الدليل مجاني؟</summary><p>نعم، التسجيل مجاني تمامًا، وكذلك تحميل الشعار واستخدامه.</p></details>
+      <details><summary>هل يجب أن أفتح بعد الفجر كل يوم؟</summary><p>يكفي أن تلتزم بالموعد الذي سجّلته في الأيام التي تعمل فيها. وإن تغيّر موعدك فأخبرنا من هذه الصفحة لنحدّث بياناتك.</p></details>
+      <details><summary>متى يظهر محلي في الدليل؟</summary><p>بعد أن يراجع فريق الحملة بياناته. نراجع التسجيلات حتى لا يظهر في الدليل محل وهمي أو معلومة خاطئة.</p></details>
+      <details><summary>كيف أعدّل بيانات محلي أو أحذفه؟</summary><p>اختر «تعديل أو حذف بيانات محلي» في النموذج، واكتب اسم محلك وما تريد تغييره، والبريد الذي سجّلت به.</p></details>
+      <details><summary>وجدت في الدليل محلًا لا يفتح بعد الفجر، ماذا أفعل؟</summary><p>اضغط «إبلاغ عن خطأ» تحت اسم المحل في صفحة البحث، أو اختر «إبلاغ عن معلومة غير صحيحة» هنا. نتحقق من الأمر ونصحّحه.</p></details>
+      <details><summary>هل يمكنني استخدام الشعار أو تطوير الفكرة؟</summary><p>نعم، الفكرة والشعار متاحان لكل من أراد أن يحملهما وينشرهما ويطوّرهما.</p></details>
+      <button class="btn ghost" type="button" data-share-campaign style="justify-self:start">شارك الحملة مع غيرك</button>
+    </aside>
+  </div>
+</section>
 </main>
 
 <nav class="tabbar" id="tabbar" aria-label="الصفحات">
   <a href="#home" data-r="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="4"/><path d="M3 19h18M12 4v3M5 9l2 2M19 9l-2 2"/></svg>الفكرة</a>
   <a href="#find" data-r="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث</a>
   <a href="#join" data-r="join"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>سجّل</a>
+  <a href="#contact" data-r="contact"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>تواصل</a>
 </nav>
 
 <footer>
@@ -529,11 +591,11 @@ const KIT=[
  {f:"logo-a4.pdf",h:"ورقة A4 للطباعة",s:"PDF · جاهز للطابعة المنزلية"}
 ];
 
-let shops=store.get("fajrShops2",[]),loaded=false,loadErr=false;
+let shops=store.get("fajrShops2",[]),loaded=false,loadErr=false,lastList=[];
 let me=store.get("fajrMe",null),pref=store.get("fajrPref",{city:"",area:""}),cat="الكل";
 
 /* ---------- routing ---------- */
-const PAGES=["home","find","join"];
+const PAGES=["home","find","join","contact"];
 const route=()=>{
   let h=location.hash.slice(1);
   if(!PAGES.includes(h))h="home";
@@ -598,13 +660,14 @@ const renderFind=()=>{
   const city=$("city").value,sort=$("sort").value;
   let list=shops.map(s=>({...s,d:me&&isNum(s.lat)?km(me,s):null}))
     .filter(s=>(cat==="الكل"||s.c===cat)&&(!city||s.city===city));
+  lastList=list;
   const rank=s=>!pref.city?0:s.city!==pref.city?2:pref.area&&s.a!==pref.area?1:0;
   if(sort==="near"&&me)list.sort((a,b)=>rank(a)-rank(b)||(a.d??1e9)-(b.d??1e9));
   else if(sort==="name")list.sort((a,b)=>a.n.localeCompare(b.n,"ar"));
   else list.sort((a,b)=>tKey(a.t).localeCompare(tKey(b.t)));
   $("count").textContent=!loaded&&!shops.length?(loadErr?"تعذّر تحميل الدليل الآن. تحقق من الاتصال وحاول لاحقًا.":"جارٍ تحميل الدليل…"):list.length?`${list.length} من المحلات والجهات${city?" في "+city:""}${sort==="near"&&!me?" · حدّد موقعك ليظهر الأقرب":""}`:"";
   if(!list.length&&!loaded&&!loadErr){$("list").innerHTML="";return}
-  $("list").innerHTML=list.length?list.map(s=>{
+  $("list").innerHTML=list.length?list.map((s,i)=>{
     const k=s.d!=null?fmtKm(s.d):null;
     const map=isNum(s.lat)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
@@ -612,9 +675,10 @@ const renderFind=()=>{
       <div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>
       <div><h3>${esc(s.n)}</h3>
         <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
-        <p class="t">${esc(tLabel(s.t))}</p></div>
+        <p class="t">${esc(tLabel(s.t))}</p>
+        <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p></div>
       <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a><a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:'<span class="m">لم يُحدَّد موقعه</span>'}</div>
-    </article>`}).join(""):`<div class="empty"><p>${shops.length?"لا توجد نتائج في هذا البحث.":"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح مع الفجر؟ شاركه رابط الموقع ليسجّل نفسه.</p><a class="btn" href="#join">سجّل محلك</a></div>`;
+    </article>`}).join(""):`<div class="empty"><p>${shops.length?"لا توجد نتائج في هذا البحث.":"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أرسل له رابط الموقع ليسجّل نفسه، أو اقترحه علينا.</p><a class="btn" href="#join">سجّل محلك</a> <button class="btn ghost" type="button" data-suggest>اقترح محلًا</button></div>`;
 };
 const load=async()=>{
   if(!API){loaded=true;renderFind();return}
@@ -622,7 +686,7 @@ const load=async()=>{
     const r=await fetch(API+"?action=list",{cache:"no-store"});
     const j=await r.json();
     if(!j||!Array.isArray(j.shops))throw 0;
-    shops=j.shops.map(clean).filter(Boolean);store.set("fajrShops2",shops);loaded=true;
+    shops=j.shops.map(clean).filter(Boolean);store.set("fajrShops2",shops);loaded=true;renderJoined();
   }catch(e){loadErr=true}
   renderFind();
 };
@@ -683,6 +747,60 @@ $("reg").addEventListener("submit",async e=>{
   }catch(err){
     msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
   }finally{b.disabled=false;b.textContent="سجّلني في الدليل"}
+});
+
+/* ---------- share ---------- */
+const SITE=location.origin+location.pathname;
+const share=(text,url)=>{
+  if(navigator.share){navigator.share({title:"نفتح مع الفجر",text,url}).catch(()=>{});return}
+  window.open("https://wa.me/?text="+encodeURIComponent(text+"\n"+url),"_blank","noopener");
+};
+document.addEventListener("click",e=>{
+  if(e.target.closest("[data-share-campaign]"))share("«نفتح مع الفجر»: دليل المحلات والجهات التي تفتح أبوابها بعد صلاة الفجر. ابحث عن أقرب محل، أو سجّل محلك مجانًا 🌅",SITE);
+  if(e.target.closest("[data-suggest]"))openContact("اقتراح محل يفتح مع الفجر","");
+});
+$("list").addEventListener("click",e=>{
+  const sh=e.target.closest("[data-share-shop]"),rp=e.target.closest("[data-report]");
+  const s=sh?lastList[sh.dataset.shareShop]:rp?lastList[rp.dataset.report]:null;if(!s)return;
+  if(sh){const where=s.city+(s.a?" – "+s.a:"");const map=isNum(s.lat)?`\nعلى الخريطة: https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";share(`«${s.n}» ${tLabel(s.t)} (${s.c}، ${where}).${map}\nوجدته في دليل «نفتح مع الفجر»:`,SITE+"#find")}
+  else openContact("إبلاغ عن معلومة غير صحيحة",s.n+" – "+s.city+(s.a?" – "+s.a:""));
+});
+const renderJoined=()=>{const n=shops.length,el=$("joined");if(n>=5){el.hidden=false;el.innerHTML=`انضم إلى الدليل حتى الآن <b>${n}</b> من المحلات والجهات`}else el.hidden=true};
+renderJoined();
+
+/* ---------- contact ---------- */
+const CTYPES=[
+ ["اقتراح أو فكرة",null,"اكتب فكرتك أو اقتراحك لتحسين الحملة أو الموقع"],
+ ["مساهمة أو تطوير",null,"كيف تحب أن تساهم؟ تصميم، برمجة، نشر الفكرة في منطقتك، التواصل مع أصحاب المحلات أو الجهات…"],
+ ["إبلاغ عن معلومة غير صحيحة","اسم المحل أو الجهة","ما الخطأ؟ مثلًا: المحل لا يفتح بعد الفجر، أو موقعه على الخريطة غير صحيح"],
+ ["اقتراح محل يفتح مع الفجر","اسم المحل ومنطقته","أخبرنا عن المحل: متى يفتح؟ وأين هو بالضبط؟ وهل تعرف صاحبه؟"],
+ ["تعديل أو حذف بيانات محلي","اسم محلك كما سجّلته","ما الذي تريد تعديله أو حذفه؟ واكتب في الأسفل البريد الذي سجّلت به لنتحقق منك"],
+ ["أخرى",null,"اكتب رسالتك"]
+];
+$("cTypes").innerHTML=CTYPES.map((t,i)=>`<label class="pill"><input type="radio" name="cType" value="${esc(t[0])}"${i===0?" checked":""}><span>${esc(t[0])}</span></label>`).join("");
+const cType=()=>{const r=document.querySelector('input[name="cType"]:checked');return r?r.value:""};
+const syncC=()=>{const t=CTYPES.find(x=>x[0]===cType())||CTYPES[0];$("cShopWrap").hidden=!t[1];if(t[1])$("cShopLbl").textContent=t[1];$("cMsg").placeholder=t[2]};
+$("cTypes").addEventListener("change",syncC);syncC();
+const openContact=(type,shop)=>{const r=[...document.querySelectorAll('input[name="cType"]')].find(x=>x.value===type);if(r)r.checked=true;syncC();$("cShop").value=shop||"";location.hash="contact";setTimeout(()=>$("cMsg").focus({preventScroll:true}),350)};
+const cmsg=(t,kind)=>{const m=$("cmsg");m.className="msg on "+kind;m.textContent=t;m.focus({preventScroll:true});m.scrollIntoView({behavior:"smooth",block:"center"})};
+if(!API){$("cSubmit").disabled=true}
+$("cform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  if(!API)return;
+  const v=id=>$(id).value.trim();
+  const message=v("cMsg");
+  if(!message){cmsg("اكتب رسالتك أولًا.","err");$("cMsg").focus();return}
+  const t=CTYPES.find(x=>x[0]===cType())||CTYPES[0];
+  if(t[1]&&!v("cShop")){cmsg("اكتب "+t[1]+".","err");$("cShop").focus();return}
+  const b=$("cSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
+  try{
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({kind:"contact",type:t[0],name:v("cName"),reach:v("cReach"),shop:t[1]?v("cShop"):"",message,website:v("cWeb")})});
+    const res=await r.json();if(!res||!res.ok)throw new Error(res&&res.error||"x");
+    const hadReach=!!v("cReach");
+    e.target.reset();document.querySelector('input[name="cType"]').checked=true;syncC();
+    cmsg("وصلتنا رسالتك، جزاك الله خيرًا."+(hadReach?" سنتواصل معك إن احتجنا.":" وإن أردت أن نردّ عليك فاترك بريدك أو رقمك في رسالة قادمة."),"ok");
+  }catch(err){cmsg("تعذّر إرسال الرسالة الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err")}
+  finally{b.disabled=false;b.textContent="أرسل الرسالة"}
 });
 
 drawChips();
