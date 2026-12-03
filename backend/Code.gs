@@ -45,7 +45,9 @@ function doGet(e) {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('shops');
   if (hit) return json_(JSON.parse(hit));
-  const rows = sheet_().getDataRange().getValues().slice(1);
+  const sh = sheet_();
+  const rows = sh.getDataRange().getValues().slice(1);
+  fillCoords_(sh, rows, 3);
   const shops = rows.filter(r => r[1] === STATUS.approved && r[2]).map(r => ({
     n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
     t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
@@ -67,8 +69,13 @@ function doPost(e) {
   const name = txt_(d.n, 120), email = txt_(d.email, 120);
   if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid' });
 
-  const lat = Number(d.lat), lng = Number(d.lng);
-  const hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  let lat = Number(d.lat), lng = Number(d.lng);
+  let hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
+  const mapLink = mapUrl_(d.map);
+  if (!hasLoc && mapLink) {
+    const p = coordsFromMapUrl_(mapLink);
+    if (p) { lat = p.lat; lng = p.lng; hasLoc = true; }
+  }
   const time = d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
   const wants = d.wantsLogo === true;
   const dayList = String(d.days || '').split(/[،,]\s*/).map(x => x.trim()).filter(x => DAYS.indexOf(x) >= 0);
@@ -91,7 +98,7 @@ function doPost(e) {
     sh.appendRow([new Date(), AUTO_APPROVE ? STATUS.approved : STATUS.pending, safe_(name), safe_(txt_(d.c, 40)),
       safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
       safe_(txt_(d.person, 80)), safe_(email), "'" + txt_(d.phone, 30), wants ? 'نعم' : 'لا', '',
-      days, safe_(txt_(d.note, 160)), 'صاحب المحل']);
+      days, safe_(txt_(d.note, 160)), 'صاحب المحل', mapLink]);
     rowNo = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -209,6 +216,71 @@ function sheet_() {
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function txt_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
 function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+/**
+ * يملأ خطَّي العرض والطول آليًا لكل صف فيه «رابط الخريطة» وخانتا الإحداثيات فارغتان.
+ * يُستدعى من doGet (كل دقيقتين على الأكثر)، ويمكن تشغيله يدويًا من المحرر: fillCoordsNow
+ */
+function fillCoords_(sh, rows, max) {
+  const cache = CacheService.getScriptCache();
+  let done = 0;
+  for (let i = 0; i < rows.length && done < max; i++) {
+    const r = rows[i], link = mapUrl_(r[17]);
+    if (!link || (num_(r[7]) !== '' && num_(r[8]) !== '')) continue;
+    if (cache.get('nomap:' + link)) continue;
+    done++;
+    let p = null;
+    try { p = coordsFromMapUrl_(link); } catch (err) { p = null; }
+    if (!p) { cache.put('nomap:' + link, '1', 21600); continue; } // لا نعيد المحاولة قبل 6 ساعات
+    sh.getRange(i + 2, 8, 1, 2).setValues([[p.lat, p.lng]]);
+    r[7] = p.lat; r[8] = p.lng;
+  }
+}
+function fillCoordsNow() {
+  const sh = sheet_();
+  fillCoords_(sh, sh.getDataRange().getValues().slice(1), 50);
+  CacheService.getScriptCache().remove('shops');
+}
+
+/**
+ * يستخرج الإحداثيات من رابط خرائط قوقل:
+ * 1) من الرابط نفسه إن كان كاملًا، 2) وإلا يتبع تحويلات الرابط المختصر خطوة خطوة ويقرأ الرابط الكامل،
+ * 3) وإلا يقرأ صفحة المكان نفسها.
+ */
+function coordsFromMapUrl_(url) {
+  let u = String(url || '').trim();
+  for (let hop = 0; hop < 5 && /^https:\/\//i.test(u); hop++) {
+    const p = parseCoords_(u);
+    if (p) return p;
+    const res = UrlFetchApp.fetch(u, { followRedirects: false, muteHttpExceptions: true,
+      headers: { 'Accept-Language': 'ar,en' } });
+    const code = res.getResponseCode(), h = res.getHeaders();
+    const loc = h.Location || h.location;
+    if (code >= 300 && code < 400 && loc) { u = loc; continue; }
+    if (code === 200) return parseCoords_(res.getContentText().slice(0, 500000));
+    return null;
+  }
+  return null;
+}
+function parseCoords_(s) {
+  let t = String(s || '');
+  try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch (err) {}
+  const N = '(-?\\d{1,2}\\.\\d+)', E = '(-?\\d{1,3}\\.\\d+)';
+  const pats = [
+    new RegExp('!3d' + N + '!4d' + E),                                         // دبوس المكان نفسه (الأدق)
+    new RegExp('[?&](?:q|query|ll|destination|daddr|center)=(?:loc:)?\\s*' + N + '\\s*,\\s*' + E),
+    new RegExp('/(?:place|search|dir)/' + N + '\\s*,\\s*' + E),
+    new RegExp('@' + N + ',' + E),                                             // مركز الخريطة المعروضة
+    new RegExp('center=' + N + ',' + E)
+  ];
+  for (const re of pats) {
+    const m = t.match(re);
+    if (!m) continue;
+    const lat = Number(m[1]), lng = Number(m[2]);
+    if (Math.abs(lat) <= 90 && Math.abs(lng) <= 180 && !(lat === 0 && lng === 0)) return { lat: lat, lng: lng };
+  }
+  return null;
+}
+
 /** يقبل روابط خرائط قوقل فقط (المختصرة والكاملة). */
 function mapUrl_(v) {
   const u = String(v || '').trim();
