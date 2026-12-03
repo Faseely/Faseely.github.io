@@ -13,13 +13,15 @@ const AUTO_APPROVE = false;            // true: يظهر المحل في الد�
 const NOTIFY_OWNER = true;             // true: يصلك بريد عند كل تسجيل جديد
 const SENDER_NAME = 'حملة نفتح مع الفجر';
 const SHEET_ID = '1xICVjzeLxRnRuYX69dAZzem_ZOTriNyhjwbtBzq5osk'; // جدول «تسجيلات نفتح مع الفجر»
+const GOOGLE_CLIENT_ID = '526809233707-n2grp1r8lovqul9eci8cul4cm7nopbtr.apps.googleusercontent.com'; // معرّف «الدخول بحساب قوقل» من Google Cloud (ليس سرًّا)
 
 // ===== لا حاجة لتعديل ما يلي =====
 const SHEET = 'التسجيلات';
 const STATUS = { pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض' };
 const HEAD = ['تاريخ التسجيل', 'الحالة', 'اسم المحل أو الجهة', 'النشاط', 'المدينة', 'الحي',
   'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول أو المُدخل', 'البريد الإلكتروني', 'الهاتف',
-  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر', 'رابط الخريطة', 'يُذكر اسمه ضمن المساهمين'];
+  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر', 'رابط الخريطة', 'يُذكر اسمه ضمن المساهمين',
+  'المعرّف', 'حساب المُضيف'];
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const COL = { status: 2, sent: 14 };
 
@@ -40,30 +42,41 @@ function setup() {
   UrlFetchApp.fetch(SITE_URL + 'favicon.png', { muteHttpExceptions: true });
 }
 
-/** قائمة المحلات المعتمدة للدليل (بيانات عامة فقط، بلا بريد أو هاتف). */
+/** طلبات القراءة: الدليل، وتعليقات محل، وإحصاءات المحلات، وقائمة المساهمين. */
 function doGet(e) {
+  const p = (e && e.parameter) || {}, a = p.action || 'list';
+  if (a === 'social') return json_(socialFor_(String(p.shop || '').slice(0, 20)));
+  if (a === 'stats') return json_(shopStats_());
+  if (a === 'top') return json_(leaderboard_());
+  return json_(listShops_());
+}
+
+/** قائمة المحلات المعتمدة للدليل (بيانات عامة فقط، بلا بريد أو هاتف). */
+function listShops_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('shops');
-  if (hit) return json_(JSON.parse(hit));
+  if (hit) return JSON.parse(hit);
   try { dailyIfDue_(); } catch (err) {}
   const sh = sheet_();
   const rows = sh.getDataRange().getValues().slice(1);
+  ensureShopIds_(sh, rows);
   fillCoords_(sh, rows, 3);
   const shops = rows.filter(r => r[1] === STATUS.approved && r[2]).map(r => ({
-    n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
+    id: String(r[19] || ''), n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
     t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
     lat: num_(r[7]), lng: num_(r[8]),
     days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : (r[16] === 'صاحب المحل' ? 'o' : ''), m: mapUrl_(r[17])
   }));
   const out = { ok: true, shops: shops };
   cache.put('shops', JSON.stringify(out), 120); // يتحدّث الدليل خلال دقيقتين من أي تعديل
-  return json_(out);
+  return out;
 }
 
 /** استقبال تسجيل جديد من الموقع. */
 function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'invalid' }); }
+  if (ACCOUNT_KINDS.indexOf(d.kind) >= 0) return json_(handleAccount_(d)); // الحسابات: يحميها الدخول بقوقل لا Turnstile
   if (d.website) return json_({ ok: true }); // حقل فخ للبرامج الآلية
   if (tooFast_(d)) return json_({ ok: true }); // نموذج عُبّئ أسرع من أي إنسان
   if (!turnstileOk_(d.ts)) return json_({ ok: false, error: 'captcha' }); // تحقق Cloudflare Turnstile
@@ -92,6 +105,9 @@ function doPost(e) {
   const dayList = String(d.days || '').split(/[،,]\s*/).map(x => x.trim()).filter(x => DAYS.indexOf(x) >= 0);
   const days = d.days === 'كل يوم' || dayList.length === 7 ? 'كل يوم' : dayList.join('، ');
 
+  const acc = d.tok ? accRow_(uidFromToken_(d.tok)) : null; // إن كان المُضيف داخلًا بحسابه تُنسب إليه الإضافة
+  const uid = acc && acc.status === ACC_STATUS.active ? acc.id : '';
+
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   let rowNo, sameEmail = false;
@@ -108,11 +124,12 @@ function doPost(e) {
     }
     sameEmail = !!email && recent.some(r => String(r[10]).toLowerCase() === email.toLowerCase());
     if (!bump_('reg', LIMITS.regs)) return json_({ ok: false, error: 'busy' });
+    ensureRegHead_(sh);
     sh.appendRow([new Date(), AUTO_APPROVE ? STATUS.approved : STATUS.pending, safe_(name), safe_(txt_(d.c, 40)),
       safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
       safe_(txt_(d.person, 80)), safe_(email), phone ? "'" + phone : '', wants ? 'نعم' : 'لا', '',
       days, safe_(txt_(d.note, 160)), role === 'visitor' ? 'اقتراح زائر' : 'صاحب المحل', mapLink,
-      d.credit === true ? 'نعم' : 'لا']);
+      d.credit === true ? 'نعم' : 'لا', newId_('s', 6, shopIds_(sh)), uid]);
     rowNo = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -138,7 +155,8 @@ function doPost(e) {
       });
     } catch (err) {}
   }
-  return json_({ ok: true, logo: logo });
+  if (uid) bust_('points', 'top');
+  return json_({ ok: true, logo: logo, mine: !!uid });
 }
 
 /** إرسال الشعار إلى المسجّل مع الملفات مرفقة. */
@@ -288,13 +306,18 @@ function dailyIfDue_() {
 function sendDigest_() {
   const pend = sheet_().getDataRange().getValues().slice(1).filter(r => r[1] === STATUS.pending && r[2]);
   const msgs = contactSheet_().getDataRange().getValues().slice(1).filter(r => r[6] === 'جديد');
-  if (!pend.length && !msgs.length) return;
+  const day = Date.now() - 864e5;
+  const coms = comSheet_().getDataRange().getValues().slice(1).filter(r => r[0] && new Date(r[1]).getTime() > day);
+  const hid = coms.filter(r => r[7] === COM_STATUS.hidden);
+  if (!pend.length && !msgs.length && !hid.length) return;
   if (!canMail_('digest', 2)) return;
   const list = a => '<ul>' + a.slice(0, 25).map(x => '<li>' + esc_(x) + '</li>').join('') +
     (a.length > 25 ? '<li>و' + (a.length - 25) + ' غيرها</li>' : '') + '</ul>';
   let html = '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px;line-height:1.8">';
   if (pend.length) html += '<p><b>تسجيلات تنتظر المراجعة: ' + pend.length + '</b></p>' + list(pend.map(r => r[2] + ' (' + r[4] + ')'));
   if (msgs.length) html += '<p><b>رسائل جديدة: ' + msgs.length + '</b></p>' + list(msgs.map(r => r[1] + (r[4] ? ': ' + r[4] : '')));
+  if (coms.length) html += '<p>تعليقات جديدة في آخر يوم: ' + coms.length + '</p>';
+  if (hid.length) html += '<p><b>تعليقات أُخفيت بعد بلاغات الزوار: ' + hid.length + '</b> (راجعها في ورقة «التعليقات»: أعدها «منشور» أو اجعلها «محذوف»)</p>' + list(hid.map(r => r[2] + ': ' + String(r[6]).slice(0, 80)));
   html += '<p><a href="' + SpreadsheetApp.openById(SHEET_ID).getUrl() + '">فتح الجدول</a></p></div>';
   MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
     subject: 'ملخص اليوم — نفتح مع الفجر: ' + pend.length + ' تسجيل و' + msgs.length + ' رسالة', htmlBody: html });
@@ -308,8 +331,10 @@ function cleanCounters_() {
 }
 
 // ===== أدوات مساعدة =====
+let SS_ = null;
+function ss_() { return SS_ || (SS_ = SpreadsheetApp.openById(SHEET_ID)); }
 function sheet_() {
-  const ss = SpreadsheetApp.openById(SHEET_ID);
+  const ss = ss_();
   return ss.getSheetByName(SHEET) || ss.insertSheet(SHEET);
 }
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
@@ -501,3 +526,307 @@ function mapUrl_(v) {
 }
 function num_(v) { const n = Number(v); return v === '' || !isFinite(n) ? '' : n; }
 function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
+
+// ===== الحسابات والنقاط والتعليقات =====
+// الدخول بحساب قوقل فقط: لا نحفظ كلمات مرور. نتحقق من بطاقة قوقل مرة عند الدخول، ثم نعطي الزائر مفتاح جلسة موقَّعًا.
+const ACC_SHEET = 'الحسابات', COM_SHEET = 'التعليقات', CONF_SHEET = 'التأكيدات';
+const ACC_HEAD = ['المعرّف', 'تاريخ الإنشاء', 'الاسم الظاهر', 'البريد (من قوقل)', 'معرّف قوقل', 'رمز الدعوة',
+  'دعاه (معرّف الحساب)', 'يظهر في قائمة المساهمين', 'الحالة', 'آخر دخول'];
+const COM_HEAD = ['المعرّف', 'التاريخ', 'المحل', 'معرّف المحل', 'الحساب', 'الاسم الظاهر', 'التعليق', 'الحالة', 'عدد البلاغات', 'المبلِّغون'];
+const CONF_HEAD = ['التاريخ', 'المحل', 'معرّف المحل', 'الحساب'];
+const ACC_STATUS = { active: 'نشط', blocked: 'موقوف', deleted: 'محذوف' };
+const COM_STATUS = { live: 'منشور', hidden: 'مخفي بالبلاغات', deleted: 'محذوف' };
+const POINTS = { shop: 10, confirm: 2, comment: 1, invite: 5 };   // نقاط كل مساهمة
+const TITLES = [[100, 'سفير الفجر'], [30, 'ناشر الخير'], [1, 'مساهم'], [0, 'عضو جديد']]; // الألقاب حسب مجموع النقاط
+const HIDE_AFTER_REPORTS = 2;  // يُخفى التعليق تلقائيًا بعد هذا العدد من البلاغات
+const SOCIAL = { logins: 500, comments: 300, confirms: 400, perUserComments: 10, perUserConfirms: 10, confirmEveryDays: 7 };
+const ACCOUNT_KINDS = ['login', 'me', 'profile', 'comment', 'report', 'confirm', 'delete'];
+
+function tab_(name, head, setup) {
+  const ss = ss_();
+  let sh = ss.getSheetByName(name);
+  if (!sh) {
+    sh = ss.insertSheet(name);
+    sh.getRange(1, 1, 1, head.length).setValues([head]).setFontWeight('bold').setBackground('#0f1638').setFontColor('#ffffff');
+    sh.setFrozenRows(1);
+    sh.setRightToLeft(true);
+    if (setup) setup(sh);
+  }
+  return sh;
+}
+const listRule_ = vals => SpreadsheetApp.newDataValidation().requireValueInList(vals, true).build();
+function accSheet_() { return tab_(ACC_SHEET, ACC_HEAD, sh => { sh.getRange(2, 9, 5000, 1).setDataValidation(listRule_([ACC_STATUS.active, ACC_STATUS.blocked, ACC_STATUS.deleted])); sh.getRange(2, 5, 5000, 1).setNumberFormat('@'); }); }
+function comSheet_() { return tab_(COM_SHEET, COM_HEAD, sh => { sh.getRange(2, 8, 5000, 1).setDataValidation(listRule_([COM_STATUS.live, COM_STATUS.hidden, COM_STATUS.deleted])); sh.setColumnWidth(7, 420); }); }
+function confSheet_() { return tab_(CONF_SHEET, CONF_HEAD); }
+function rows_(sh) { return sh.getDataRange().getValues().slice(1); }
+function bust_() { try { CacheService.getScriptCache().removeAll([].slice.call(arguments)); } catch (err) {} }
+
+// ---- المعرّفات ----
+function newId_(prefix, n, taken) {
+  const A = 'abcdefghjkmnpqrstuvwxyz23456789';
+  for (;;) {
+    let id = prefix;
+    for (let i = 0; i < n; i++) id += A[Math.floor(Math.random() * A.length)];
+    if (!taken || !taken.has(id)) return id;
+  }
+}
+function shopIds_(sh) {
+  const last = sh.getLastRow();
+  return new Set(last > 1 ? sh.getRange(2, 20, last - 1, 1).getValues().map(r => String(r[0])).filter(Boolean) : []);
+}
+function ensureRegHead_(sh) {
+  if (sh.getRange(1, 20).getValue() !== HEAD[19]) sh.getRange(1, 20, 1, 2).setValues([[HEAD[19], HEAD[20]]]).setFontWeight('bold').setBackground('#0f1638').setFontColor('#ffffff');
+}
+/** لكل محل معرّف ثابت (يُعطى للصفوف القديمة مرة واحدة) تُربط به التعليقات والتأكيدات. */
+function ensureShopIds_(sh, rows) {
+  if (!rows.some(r => r[2] && !r[19])) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return;
+  try {
+    ensureRegHead_(sh);
+    const last = sh.getLastRow();
+    if (last < 2) return;
+    const col = sh.getRange(2, 20, last - 1, 1).getValues(), names = sh.getRange(2, 3, last - 1, 1).getValues();
+    const taken = new Set(col.map(r => String(r[0])).filter(Boolean));
+    let changed = false;
+    col.forEach((r, i) => { if (names[i][0] && !r[0]) { r[0] = newId_('s', 6, taken); taken.add(r[0]); changed = true; } });
+    if (changed) sh.getRange(2, 20, last - 1, 1).setValues(col);
+    col.forEach((r, i) => { if (rows[i]) rows[i][19] = r[0]; });
+  } finally { lock.releaseLock(); }
+}
+
+// ---- الجلسات ----
+function secret_() {
+  const props = PropertiesService.getScriptProperties();
+  let s = props.getProperty('SESSION_SECRET');
+  if (!s) { s = Utilities.getUuid() + Utilities.getUuid(); props.setProperty('SESSION_SECRET', s); }
+  return s;
+}
+function sign_(s) { return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(s, secret_())).replace(/=+$/, ''); }
+function makeToken_(uid) { const b = uid + '.' + (Date.now() + 90 * 864e5).toString(36); return b + '.' + sign_(b); }
+function uidFromToken_(tok) {
+  const p = String(tok || '').split('.');
+  if (p.length !== 3 || !/^u[a-z0-9]{8}$/.test(p[0])) return '';
+  const b = p[0] + '.' + p[1];
+  if (sign_(b) !== p[2] || parseInt(p[1], 36) < Date.now()) return '';
+  return p[0];
+}
+
+// ---- الحسابات ----
+function accRow_(uid) {
+  if (!uid) return null;
+  const rows = rows_(accSheet_());
+  const i = rows.findIndex(r => r[0] === uid);
+  if (i < 0) return null;
+  const r = rows[i];
+  return { row: i + 2, id: r[0], name: String(r[2]), email: String(r[3]), code: String(r[5]), inviter: String(r[6]), show: r[7] !== 'لا', status: r[8] };
+}
+function cleanName_(v) {
+  return String(v == null ? '' : v).replace(/[\u0000-\u001f<>@]/g, ' ').replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 30);
+}
+function cleanText_(v) {
+  return String(v == null ? '' : v).replace(/\r/g, '').replace(/[\u0000-\u0009\u000b-\u001f]/g, ' ').replace(/[ \t]+/g, ' ').replace(/\n{3,}/g, '\n\n').trim().slice(0, 500);
+}
+function titleOf_(p) {
+  const i = TITLES.findIndex(t => p >= t[0]);
+  const next = i > 0 ? { t: TITLES[i - 1][1], need: TITLES[i - 1][0] - p } : null;
+  return { t: TITLES[i][1], next: next };
+}
+function handleAccount_(d) {
+  if (d.kind === 'login') return login_(d);
+  const acc = accRow_(uidFromToken_(d.tok));
+  if (!acc || acc.status !== ACC_STATUS.active) return { ok: false, error: 'auth' };
+  if (d.kind === 'me') return { ok: true, me: meOf_(acc) };
+  if (d.kind === 'profile') return profile_(acc, d);
+  if (d.kind === 'comment') return comment_(acc, d);
+  if (d.kind === 'report') return report_(acc, d);
+  if (d.kind === 'confirm') return confirm_(acc, d);
+  if (d.kind === 'delete') return deleteAcc_(acc);
+  return { ok: false, error: 'invalid' };
+}
+/** يتحقق من بطاقة الدخول التي أعطتها قوقل للمتصفح، وينشئ الحساب عند أول دخول. */
+function login_(d) {
+  if (!/\.apps\.googleusercontent\.com$/.test(GOOGLE_CLIENT_ID)) return { ok: false, error: 'auth' };
+  const cred = String(d.cred || '');
+  if (cred.length < 100 || cred.length > 4096) return { ok: false, error: 'auth' };
+  if (!bump_('login', SOCIAL.logins)) return { ok: false, error: 'busy' };
+  let j;
+  try {
+    const r = UrlFetchApp.fetch('https://oauth2.googleapis.com/tokeninfo?id_token=' + encodeURIComponent(cred), { muteHttpExceptions: true });
+    if (r.getResponseCode() !== 200) return { ok: false, error: 'auth' };
+    j = JSON.parse(r.getContentText());
+  } catch (err) { return { ok: false, error: 'auth' }; }
+  if (j.aud !== GOOGLE_CLIENT_ID || !/^(https:\/\/)?accounts\.google\.com$/.test(j.iss) || !(Number(j.exp) * 1000 > Date.now()) ||
+      String(j.email_verified) !== 'true' || !j.sub) return { ok: false, error: 'auth' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let id, isNew = false;
+  try {
+    const sh = accSheet_(), rows = rows_(sh);
+    const i = rows.findIndex(r => String(r[4]) === String(j.sub) && r[8] !== ACC_STATUS.deleted);
+    if (i >= 0) {
+      if (rows[i][8] === ACC_STATUS.blocked) return { ok: false, error: 'blocked' };
+      id = rows[i][0];
+      sh.getRange(i + 2, 10).setValue(new Date());
+    } else {
+      const ids = new Set(rows.map(r => r[0])), codes = new Set(rows.map(r => String(r[5])));
+      id = newId_('u', 8, ids);
+      let code;
+      do { code = newId_('', 6).toUpperCase(); } while (codes.has(code));
+      const ref = String(d.ref || '').toUpperCase().slice(0, 8);
+      const k = ref ? rows.findIndex(r => String(r[5]) === ref && r[8] === ACC_STATUS.active) : -1;
+      const name = cleanName_(j.given_name || j.name) || 'مساهم';
+      sh.appendRow([id, new Date(), safe_(name), safe_(String(j.email || '')), "'" + j.sub, code, k >= 0 ? rows[k][0] : '', 'نعم', ACC_STATUS.active, new Date()]);
+      isNew = true;
+      bust_('points', 'top');
+    }
+  } finally { lock.releaseLock(); }
+  return { ok: true, tok: makeToken_(id), isNew: isNew, me: meOf_(accRow_(id)) };
+}
+function meOf_(acc) {
+  const m = pointsMap_()[acc.id] || { shops: 0, confirms: 0, comments: 0, invites: 0, p: 0 };
+  const pend = rows_(sheet_()).filter(r => r[20] === acc.id && r[1] === STATUS.pending).length;
+  const t = titleOf_(m.p);
+  return { id: acc.id, name: acc.name, email: acc.email, code: acc.code, show: acc.show, p: m.p, title: t.t, next: t.next,
+    parts: { shops: m.shops, confirms: m.confirms, comments: m.comments, invites: m.invites, pending: pend }, pts: POINTS };
+}
+function profile_(acc, d) {
+  const name = cleanName_(d.name);
+  if (d.name != null && name.length < 2) return { ok: false, error: 'name' };
+  const sh = accSheet_();
+  if (d.name != null) sh.getRange(acc.row, 3).setValue(safe_(name));
+  if (typeof d.show === 'boolean') sh.getRange(acc.row, 8).setValue(d.show ? 'نعم' : 'لا');
+  bust_('top', 'stats');
+  return { ok: true, me: meOf_(accRow_(acc.id)) };
+}
+function deleteAcc_(acc) {
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  try {
+    accSheet_().getRange(acc.row, 3, 1, 3).setValues([['', '', '']]);
+    accSheet_().getRange(acc.row, 9).setValue(ACC_STATUS.deleted);
+    const sh = comSheet_(), rows = rows_(sh);
+    rows.forEach((r, i) => { if (r[4] === acc.id && r[7] !== COM_STATUS.deleted) sh.getRange(i + 2, 8).setValue(COM_STATUS.deleted); });
+  } finally { lock.releaseLock(); }
+  bust_('points', 'top', 'stats');
+  return { ok: true };
+}
+
+// ---- النقاط ----
+/** نقاط كل حساب، تُحسب من الجداول نفسها: المحلات المعتمدة، والتأكيدات، والتعليقات المنشورة، والدعوات المثمرة. */
+function pointsMap_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('points');
+  if (hit) return JSON.parse(hit);
+  const m = {};
+  const add = (u, k) => { if (!u) return; m[u] = m[u] || { shops: 0, confirms: 0, comments: 0, invites: 0, p: 0 }; m[u][k]++; };
+  rows_(sheet_()).forEach(r => { if (r[1] === STATUS.approved && r[2] && r[20]) add(String(r[20]), 'shops'); });
+  rows_(confSheet_()).forEach(r => add(String(r[3]), 'confirms'));
+  rows_(comSheet_()).forEach(r => { if (r[7] === COM_STATUS.live) add(String(r[4]), 'comments'); });
+  const active = u => m[u] && (m[u].shops + m[u].confirms + m[u].comments) > 0;
+  rows_(accSheet_()).forEach(r => { if (r[6] && r[8] !== ACC_STATUS.deleted && active(r[0])) add(String(r[6]), 'invites'); });
+  Object.keys(m).forEach(u => { const x = m[u]; x.p = x.shops * POINTS.shop + x.confirms * POINTS.confirm + x.comments * POINTS.comment + x.invites * POINTS.invite; });
+  cache.put('points', JSON.stringify(m), 120);
+  return m;
+}
+function leaderboard_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('top');
+  if (hit) return JSON.parse(hit);
+  const m = pointsMap_();
+  const all = rows_(accSheet_()).filter(r => r[8] === ACC_STATUS.active && m[r[0]] && m[r[0]].p > 0);
+  const top = all.filter(r => r[7] !== 'لا').map(r => ({ n: String(r[2]) || 'مساهم', p: m[r[0]].p, t: titleOf_(m[r[0]].p).t }))
+    .sort((a, b) => b.p - a.p).slice(0, 30);
+  const out = { ok: true, top: top, total: all.length };
+  cache.put('top', JSON.stringify(out), 300);
+  return out;
+}
+
+// ---- التعليقات والتأكيدات ----
+function approvedShop_(id) {
+  if (!/^s[a-z0-9]{6}$/.test(id)) return null;
+  const r = rows_(sheet_()).find(x => x[19] === id && x[1] === STATUS.approved);
+  return r ? { id: id, name: String(r[2]) } : null;
+}
+function comment_(acc, d) {
+  const shop = approvedShop_(String(d.shop || ''));
+  if (!shop) return { ok: false, error: 'invalid' };
+  const text = cleanText_(d.text);
+  if (text.length < 2) return { ok: false, error: 'invalid' };
+  if (/https?:\/\/|www\.|\.(com|net|org|ly)\b/i.test(text)) return { ok: false, error: 'link' };
+  if (!bump_('c_' + acc.id, SOCIAL.perUserComments) || !bump_('comments', SOCIAL.comments)) return { ok: false, error: 'busy' };
+  const sh = comSheet_(), id = newId_('c', 7);
+  sh.appendRow([id, new Date(), safe_(shop.name), shop.id, acc.id, safe_(acc.name), safe_(text), COM_STATUS.live, 0, '']);
+  bust_('social:' + shop.id, 'stats', 'points', 'top');
+  return { ok: true, c: { id: id, n: acc.name, x: text, d: new Date().toISOString(), u: acc.id } };
+}
+function report_(acc, d) {
+  const cid = String(d.id || '');
+  if (!/^c[a-z0-9]{7}$/.test(cid)) return { ok: false, error: 'invalid' };
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let hidden = false, shopId = '', r;
+  try {
+    const sh = comSheet_(), rows = rows_(sh), i = rows.findIndex(x => x[0] === cid);
+    if (i < 0) return { ok: false, error: 'invalid' };
+    r = rows[i]; shopId = r[3];
+    if (r[4] === acc.id) return { ok: false, error: 'own' };
+    const by = String(r[9]).split(',').filter(Boolean);
+    if (by.indexOf(acc.id) >= 0) return { ok: true, already: true };
+    by.push(acc.id);
+    hidden = by.length >= HIDE_AFTER_REPORTS && r[7] === COM_STATUS.live;
+    sh.getRange(i + 2, 8, 1, 3).setValues([[hidden ? COM_STATUS.hidden : r[7], by.length, by.join(',')]]);
+  } finally { lock.releaseLock(); }
+  if (hidden) {
+    bust_('social:' + shopId, 'stats', 'points', 'top');
+    if (NOTIFY_OWNER && canMail_('owner', LIMITS.owner)) {
+      try {
+        MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME, subject: 'أُخفي تعليق بعد بلاغات الزوار — ' + r[2],
+          htmlBody: '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px;line-height:1.8"><p>أُخفي هذا التعليق على <b>' + esc_(r[2]) + '</b>:</p>' +
+            '<p style="white-space:pre-wrap">' + esc_(r[6]) + '</p><p>إن رأيته سليمًا فأعد حالته إلى «منشور» في ورقة «التعليقات»، وإلا فاجعلها «محذوف».</p>' +
+            '<p><a href="' + ss_().getUrl() + '">فتح الجدول</a></p></div>' });
+      } catch (err) {}
+    }
+  }
+  return { ok: true, hidden: hidden };
+}
+function confirm_(acc, d) {
+  const shop = approvedShop_(String(d.shop || ''));
+  if (!shop) return { ok: false, error: 'invalid' };
+  const since = Date.now() - SOCIAL.confirmEveryDays * 864e5;
+  const sh = confSheet_();
+  if (rows_(sh).some(r => r[2] === shop.id && r[3] === acc.id && new Date(r[0]).getTime() > since)) return { ok: true, already: true, s: statOf_(shop.id) };
+  if (!bump_('k_' + acc.id, SOCIAL.perUserConfirms) || !bump_('confirms', SOCIAL.confirms)) return { ok: false, error: 'busy' };
+  sh.appendRow([new Date(), safe_(shop.name), shop.id, acc.id]);
+  bust_('social:' + shop.id, 'stats', 'points', 'top');
+  return { ok: true, s: statOf_(shop.id) };
+}
+/** لكل محل: عدد التعليقات المنشورة، وعدد تأكيدات آخر 30 يومًا، وتاريخ آخر تأكيد. */
+function shopStats_() {
+  const cache = CacheService.getScriptCache(), hit = cache.get('stats');
+  if (hit) return JSON.parse(hit);
+  const out = {}, month = Date.now() - 30 * 864e5;
+  const st = id => (out[id] = out[id] || [0, 0, '']);
+  rows_(comSheet_()).forEach(r => { if (r[7] === COM_STATUS.live && r[3]) st(r[3])[0]++; });
+  rows_(confSheet_()).forEach(r => {
+    if (!r[2]) return;
+    const t = new Date(r[0]).getTime(), s = st(r[2]);
+    if (t > month) s[1]++;
+    if (!s[2] || t > new Date(s[2]).getTime()) s[2] = new Date(t).toISOString();
+  });
+  const res = { ok: true, s: out };
+  cache.put('stats', JSON.stringify(res), 120);
+  return res;
+}
+function statOf_(id) { bust_('stats'); return shopStats_().s[id] || [0, 0, '']; }
+function socialFor_(id) {
+  if (!/^s[a-z0-9]{6}$/.test(id)) return { ok: false, error: 'invalid' };
+  const cache = CacheService.getScriptCache(), hit = cache.get('social:' + id);
+  if (hit) return JSON.parse(hit);
+  const names = {};
+  rows_(accSheet_()).forEach(r => { names[r[0]] = r[8] === ACC_STATUS.active ? String(r[2]) : ''; });
+  const list = rows_(comSheet_()).filter(r => r[3] === id && r[7] === COM_STATUS.live && names[r[4]] !== '')
+    .map(r => ({ id: r[0], n: names[r[4]] || String(r[5]) || 'مساهم', x: String(r[6]), d: new Date(r[1]).toISOString(), u: r[4] }))
+    .sort((a, b) => b.d.localeCompare(a.d)).slice(0, 50);
+  const out = { ok: true, c: list, s: shopStats_().s[id] || [0, 0, ''] };
+  cache.put('social:' + id, JSON.stringify(out), 60);
+  return out;
+}
