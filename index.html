@@ -178,6 +178,14 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .chips{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}
 .chip{flex:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:0 16px;min-height:40px;cursor:pointer;font-weight:500;font-size:15px}
 .chip[aria-pressed=true]{background:var(--btn);color:var(--btnink);border-color:transparent}
+.chip{display:inline-flex;align-items:center;gap:6px}
+.chip svg,.ci svg{flex:none;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.chip svg{width:18px;height:18px;stroke:var(--indigo);stroke-width:1.8}
+.chip[aria-pressed=true] svg{stroke:currentColor}
+.row h3{display:flex;align-items:center;gap:10px}
+.row h3 .nm{min-width:0}
+.ci{flex:none;display:inline-grid;place-items:center;width:38px;height:38px;border-radius:11px;background:var(--paper);border:1px solid var(--line)}
+.ci svg{width:22px;height:22px;stroke:var(--indigo);stroke-width:1.7}
 .count{color:var(--mute);font-size:15px;margin:6px 0 0}
 .list{border-top:1px solid var(--line);margin-top:10px}
 .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
@@ -658,7 +666,9 @@ $("fCats").innerHTML=CATS.map((c,i)=>`<label class="cat"><input type="radio" nam
 const catVal=()=>{const r=document.querySelector('input[name="fCat"]:checked');return r?r.value:""};
 const syncName=()=>{const u=CAT_UI[catVal()];$("nameLbl").textContent=u?u[1]:"اسم المحل";$("fName").placeholder=u?u[2]:"اختر نوع النشاط أولًا، ثم اكتب الاسم هنا"};
 $("fCats").addEventListener("change",syncName);
-const drawChips=()=>{$("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
+const ICO_ALL='<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>';
+const catIco=c=>`<svg viewBox="0 0 24 24" aria-hidden="true">${c==="الكل"?ICO_ALL:(CAT_UI[c]||CAT_UI["أخرى"])[0]}</svg>`;
+const drawChips=()=>{$("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${catIco(c)}${esc(c)}</button>`).join("")};
 
 const MAPURL=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6})\/[^\s<>"']*$/i;
 const gmap=x=>{const u=(String(x||"").match(/https?:\/\/[^\s<>"']+/i)||[""])[0].replace(/^http:/i,"https:");return MAPURL.test(u)?u.slice(0,300):""};
@@ -686,7 +696,7 @@ const renderFind=()=>{
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
     return `<article class="row">
       <div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>
-      <div><h3>${esc(s.n)}${s.src?'<span class="tag sug">اقتراح زائر</span>':""}</h3>
+      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src?'<span class="tag sug">اقتراح زائر</span>':""}</span></h3>
         <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
         ${s.t?`<p class="t">${esc(tLabel(s.t))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
         ${s.days?`<p class="m2">أيام العمل: <b>${esc(s.days)}</b></p>`:'<p class="m2 unk">أيام العمل: لم تُذكر بعد</p>'}
