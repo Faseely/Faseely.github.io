@@ -8,7 +8,7 @@
  */
 
 // ===== الإعدادات =====
-const SITE_URL = 'https://faseely.github.io/';           // عنوان الموقع، وينتهي بـ /
+const SITE_URL = 'https://maalfajr.ly/';           // عنوان الموقع، وينتهي بـ /
 const AUTO_APPROVE = false;            // true: يظهر المحل في الدليل فور تسجيله دون مراجعة
 const NOTIFY_OWNER = true;             // true: يصلك بريد عند كل تسجيل جديد
 const SENDER_NAME = 'حملة نفتح مع الفجر';
