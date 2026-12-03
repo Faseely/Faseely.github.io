@@ -495,7 +495,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <label>وصف المكان (اختياري)<input id="fNote" maxlength="160" placeholder="مثال: بجانب جامع الرحمة، أو على طريق السبعين"><span class="hint">معلم قريب يساعد الناس على الوصول إليك.</span></label>
         <label>موقع المحل على الخريطة
           <input id="fLoc" placeholder="الصق رابط خرائط قوقل أو الإحداثيات">
-          <span class="hint">في خرائط قوقل: اضغط مطولًا على موقع محلك، ثم انسخ الأرقام التي تظهر، مثل 32.8872, 13.1913</span>
+          <span class="hint">افتح محلك في خرائط قوقل، ثم «مشاركة» ثم «نسخ الرابط»، والصقه هنا. ونستخرج نحن الإحداثيات منه.</span>
         </label>
         <button class="btn ghost sm" type="button" id="fGeo" style="justify-self:start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>أنا في المحل الآن، استخدم موقعي</button>
       </fieldset>
@@ -661,6 +661,7 @@ $("fCats").addEventListener("change",syncName);
 const drawChips=()=>{$("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
 
 const MAPURL=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6})\/[^\s<>"']*$/i;
+const gmap=x=>{const u=(String(x||"").match(/https?:\/\/[^\s<>"']+/i)||[""])[0].replace(/^http:/i,"https:");return MAPURL.test(u)?u.slice(0,300):""};
 const clean=d=>{
   if(!d||typeof d!=="object")return null;
   const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":"",m:MAPURL.test(String(d.m||""))?String(d.m).slice(0,300):""};
@@ -752,15 +753,15 @@ $("reg").addEventListener("submit",async e=>{
   e.preventDefault();
   if(!API)return;
   const v=id=>$(id).value.trim();
-  const name=v("fName"),email=v("fEmail"),locTxt=v("fLoc"),p=parseLoc(locTxt);
+  const name=v("fName"),email=v("fEmail"),locTxt=v("fLoc"),mapU=gmap(locTxt),p=mapU?null:parseLoc(locTxt);
   if(!catVal()){msg("اختر نوع النشاط أولًا.","err");return}
   if(!name){msg("اكتب "+$("nameLbl").textContent+".","err");$("fName").focus();return}
-  if(locTxt&&!p){msg("لم أتعرف على موقع المحل. الرابط المختصر من «مشاركة» لا يحمل الإحداثيات، فاضغط مطولًا على محلك في خرائط قوقل وانسخ الأرقام، مثل: 32.8872, 13.1913. أو استخدم زر «أنا في المحل الآن».","err");$("fLoc").focus();return}
+  if(locTxt&&!p&&!mapU){msg("لم أتعرف على موقع المحل. الصق رابط محلك من خرائط قوقل، أو إحداثيات مثل: 32.8872, 13.1913، أو استخدم زر «أنا في المحل الآن».","err");$("fLoc").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg("اكتب بريدًا إلكترونيًا صحيحًا، لنتواصل معك ونرسل لك الشعار.","err");return}
   if(!daysVal()){msg("اختر أيام العمل.","err");return}
   if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر.","err");return}
   const wants=$("fMail").checked;
-  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,days:daysVal(),note:v("fNote"),website:v("fWeb")};
+  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,days:daysVal(),note:v("fNote"),website:v("fWeb")};
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
@@ -806,7 +807,7 @@ const cType=()=>{const r=document.querySelector('input[name="cType"]:checked');r
 const syncC=()=>{const t=CTYPES.find(x=>x[0]===cType())||CTYPES[0];$("cShopWrap").hidden=!t[1];if(t[1])$("cShopLbl").textContent=t[1];$("cMsg").placeholder=t[2];$("cMapWrap").hidden=!t[3]};
 $("cTypes").addEventListener("change",syncC);syncC();
 const openContact=(type,shop)=>{const r=[...document.querySelectorAll('input[name="cType"]')].find(x=>x.value===type);if(r)r.checked=true;syncC();$("cShop").value=shop||"";location.hash="contact";setTimeout(()=>$("cMsg").focus({preventScroll:true}),350)};
-const mapLink=x=>{const p=parseLoc(x);const u=(x.match(/https?:\/\/[^\s<>"]+/i)||[""])[0];if(u&&/^https?:\/\/((maps\.app\.goo\.gl|goo\.gl\/maps)|((www|maps)\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6})/i.test(u))return u.slice(0,300);return p?p.lat+", "+p.lng:""};
+const mapLink=x=>{const u=gmap(x);if(u)return u;const p=parseLoc(x);return p?p.lat+", "+p.lng:""};
 const cmsg=(t,kind)=>{const m=$("cmsg");m.className="msg on "+kind;m.textContent=t;m.focus({preventScroll:true});m.scrollIntoView({behavior:"smooth",block:"center"})};
 if(!API){$("cSubmit").disabled=true}
 $("cform").addEventListener("submit",async e=>{
