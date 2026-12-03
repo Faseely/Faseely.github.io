@@ -1,0 +1,75 @@
+# يحدّث shops.json (المحلات المعتمدة) من خادم Apps Script كل 10 دقائق.
+# لا يحفظ نسخة جديدة إلا إذا تغيّرت البيانات، ومرة في أول كل شهر حتى لا يوقف GitHub المهمة بسبب الخمول.
+name: تحديث قائمة المحلات
+
+on:
+  schedule:
+    - cron: '*/10 * * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/shops.yml']
+
+permissions:
+  contents: write
+  pages: write
+
+concurrency:
+  group: shops-json
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: جلب المحلات المعتمدة
+        id: fetch
+        env:
+          API: https://script.google.com/macros/s/AKfycbwwcc6eO7houo_DCpfr5WEJXOfxvI5tJCeU2THSUJxj2AybQxSHb0oKFDRyMkILWMZ4/exec
+        run: |
+          curl -sSL --fail --retry 2 --max-time 60 "$API?action=list" -o /tmp/api.json
+          python3 - <<'PY'
+          import json, os, sys, datetime
+          d = json.load(open('/tmp/api.json'))
+          if not d.get('ok') or not isinstance(d.get('shops'), list):
+              sys.exit('رد غير صالح من الخادم')
+          try:
+              old = json.load(open('shops.json'))
+          except Exception:
+              old = None
+          new_shops = d['shops']
+          old_shops = (old or {}).get('shops') or []
+          # حماية: لا نمسح الدليل كله بسبب خلل مؤقت في الخادم
+          if not new_shops and len(old_shops) > 2:
+              print('::warning::الخادم أعاد قائمة فارغة، أبقينا النسخة السابقة')
+              new_shops = old_shops
+          now = datetime.datetime.now(datetime.timezone.utc)
+          changed = old is None or old_shops != new_shops
+          keepalive = (not changed and now.day == 1 and str((old or {}).get('updated', ''))[:7] != now.strftime('%Y-%m'))
+          if changed or keepalive:
+              out = {'ok': True, 'updated': now.strftime('%Y-%m-%dT%H:%M:%SZ'), 'shops': new_shops}
+              with open('shops.json', 'w', encoding='utf-8') as f:
+                  json.dump(out, f, ensure_ascii=False, separators=(',', ':'))
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              f.write('changed=%s\n' % ('true' if (changed or keepalive) else 'false'))
+          print('shops:', len(new_shops), 'changed:', changed, 'keepalive:', keepalive)
+          PY
+
+      - name: حفظ النسخة الجديدة
+        if: steps.fetch.outputs.changed == 'true'
+        run: |
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add shops.json
+          git commit -m 'تحديث قائمة المحلات'
+          git pull --rebase origin main
+          git push origin HEAD:main
+
+      - name: نشر الموقع
+        if: steps.fetch.outputs.changed == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X POST "repos/${{ github.repository }}/pages/builds" || echo 'سيُنشر مع البناء التالي'

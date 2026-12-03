@@ -728,10 +728,11 @@ const renderFind=()=>{
 };
 const load=async()=>{
   if(!API){loaded=true;renderFind();return}
+  const get=async u=>{const r=await fetch(u,{cache:"no-store"});if(!r.ok)throw 0;const j=await r.json();if(!j||!Array.isArray(j.shops))throw 0;return j};
   try{
-    const r=await fetch(API+"?action=list",{cache:"no-store"});
-    const j=await r.json();
-    if(!j||!Array.isArray(j.shops))throw 0;
+    let j;
+    // نسخة ثابتة يحدّثها GitHub كل 10 دقائق: تصل فورًا وتتحمّل أي عدد من الزوار. وإن تعذّرت نسأل الخادم مباشرة.
+    try{j=await get("shops.json?t="+Math.floor(Date.now()/12e4))}catch(_){j=await get(API+"?action=list")}
     shops=j.shops.map(clean).filter(Boolean);store.set("fajrShops2",shops);loaded=true;renderJoined();
   }catch(e){loadErr=true}
   renderFind();
