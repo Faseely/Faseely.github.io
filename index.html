@@ -241,6 +241,7 @@ label{display:grid;gap:6px;font-weight:500;font-size:15px}
 label i{font-style:normal;color:var(--dawn)}
 form.reg input:not([type=checkbox]),form.reg select{min-height:48px;border:1px solid var(--line);background:var(--card);border-radius:12px;padding:0 14px;font-weight:400;width:100%}
 .hint{font-weight:400;font-size:13px;color:var(--mute)}
+.emfix{display:flex;justify-content:flex-start;width:100%;margin:-4px 0 6px;padding:0;border:0;background:none;color:var(--indigo);font:inherit;font-size:14px;text-decoration:underline;cursor:pointer;text-align:start}
 .check{display:flex;gap:12px;align-items:flex-start;font-weight:400;font-size:16px;background:var(--paper);border-radius:14px;padding:14px}
 .check input{width:22px;height:22px;flex:none;margin-top:4px;accent-color:#1f2b6e}
 .msg{border-radius:14px;padding:14px 16px;font-weight:500;display:none}
@@ -566,10 +567,11 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
             <label><span id="personLbl">اسمك</span><input id="fPerson" autocomplete="name"></label>
             <label>رقم الهاتف<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="09x xxx xxxx"></label>
           </div>
-          <label>البريد الإلكتروني<input id="fEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
+          <label>البريد الإلكتروني (اختياري)<input id="fEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@gmail.com"></label>
+          <button type="button" class="emfix" id="emFix" hidden></button>
           <span class="hint" id="contactHint">يكفي الهاتف أو البريد. لا يُنشر أي منهما، ونستخدمه للتواصل معك وشكرك.</span>
         </fieldset>
-        <label class="check" id="fMailWrap"><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
+        <label class="check" id="fMailWrap" hidden><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
         <label class="check"><input type="checkbox" id="fPledge"><span id="pledgeTxt"></span> <i>*</i></label>
         <label class="check"><input type="checkbox" id="fCredit">أوافق على ذكر اسمي ضمن المساهمين في الحملة.</label>
       </div>
@@ -854,9 +856,19 @@ const roleVal=()=>(document.querySelector('input[name="fRole"]:checked')||{}).va
 const syncRole=()=>{const r=roleVal();$("fAfterRole").hidden=!r;if(!r)return;const own=r==="owner";
   $("personLbl").textContent=own?"اسم المسؤول (اختياري)":"اسمك";
   $("contactLbl").textContent=own?"بيانات التواصل مع المحل":"بياناتك";
-  $("contactHint").textContent=own?"يكفي الهاتف أو البريد، والبريد لازم لإرسال الشعار إليك. لا يُنشر أي منهما.":"يكفي الهاتف أو البريد. لا يُنشر أي منهما، ونستخدمه للتواصل معك وشكرك على مساهمتك.";
-  $("fMailWrap").hidden=!own;$("pledgeTxt").textContent=PLEDGE[r]};
+  $("contactHint").textContent=own?"يكفي رقم الهاتف، والبريد اختياري: إن كتبته أرسلنا لك الشعار عليه، وإلا فحمّله من قسم «حمّل الشعار». لا يُنشر أي منهما.":"يكفي الهاتف أو البريد. لا يُنشر أي منهما، ونستخدمه للتواصل معك وشكرك على مساهمتك.";
+  $("pledgeTxt").textContent=PLEDGE[r];syncMail()};
 document.querySelectorAll('input[name="fRole"]').forEach(x=>x.addEventListener("change",syncRole));
+/* البريد اختياري: خيار إرسال الشعار يظهر فقط بعد كتابة بريد صحيح، فلا يضطر أحد لاختلاق بريد */
+const EMRE=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+const EMFAKE=/@(example\.(com|net|org)|test\.com|domain\.com|mailinator\.com|yopmail\.com|tempmail\.(com|net)|temp-mail\.org)$|^(test|asdf+|aaa+|abc|xxx+|no|none|noemail|null|fake|123+)@|\.(test|example|invalid)$/i;
+const EMDOM={"gmial.com":"gmail.com","gamil.com":"gmail.com","gmal.com":"gmail.com","gmai.com":"gmail.com","gnail.com":"gmail.com","gmaill.com":"gmail.com","gmail.co":"gmail.com","gmail.con":"gmail.com","gmail.cm":"gmail.com","gmail.om":"gmail.com","gmail.comm":"gmail.com","gmail.cim":"gmail.com","hotmial.com":"hotmail.com","hotmai.com":"hotmail.com","homail.com":"hotmail.com","hotmail.co":"hotmail.com","hotmail.con":"hotmail.com","yaho.com":"yahoo.com","yahooo.com":"yahoo.com","yahoo.co":"yahoo.com","yahoo.con":"yahoo.com","outlok.com":"outlook.com","outlook.co":"outlook.com","outlook.con":"outlook.com","iclod.com":"icloud.com","icloud.co":"icloud.com"};
+const emSuggest=e=>{const i=e.lastIndexOf("@"),d=e.slice(i+1).toLowerCase();return i>0&&EMDOM[d]?e.slice(0,i+1)+EMDOM[d]:""};
+const syncMail=()=>{const e=$("fEmail").value.trim(),s=emSuggest(e),f=$("emFix");
+  $("fMailWrap").hidden=!(roleVal()==="owner"&&EMRE.test(e)&&!EMFAKE.test(e));
+  f.hidden=!s;if(s){const x=document.createElement("bdi");x.dir="ltr";x.textContent=s;const y=document.createElement("span");y.append("هل تقصد ",x,"؟");f.replaceChildren(y);f.dataset.v=s}};
+$("fEmail").addEventListener("input",syncMail);
+$("emFix").addEventListener("click",()=>{$("fEmail").value=$("emFix").dataset.v;syncMail();$("fEmail").focus()});
 const daysVal=()=>{const c=[...document.querySelectorAll('input[name="fDay"]:checked')].map(b=>b.value);return c.length===7?"كل يوم":c.join("، ")};
 const msg=(t,kind)=>{const m=$("msg");m.className="msg on "+kind;m.textContent=t;m.focus({preventScroll:true});m.scrollIntoView({behavior:"smooth",block:"center"})};
 if(!API){const g=$("gate");g.hidden=false;g.textContent="يُفتح التسجيل قريبًا بإذن الله. يمكنك الآن تحميل الشعار من قسم «حمّل الشعار».";$("fSubmit").disabled=true}
@@ -872,11 +884,11 @@ $("reg").addEventListener("submit",async e=>{
   if(!daysVal()){msg("اختر أيام العمل.","err");return}
   const role=roleVal();
   if(!role){msg("أخبرنا في آخر النموذج: هل أنت صاحب المحل أم زبون يعرفه؟","err");document.querySelector('input[name="fRole"]').focus();return}
-  const okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),okPhone=v("fPhone").replace(/\D/g,"").length>=7;
+  const okEmail=EMRE.test(email),okPhone=v("fPhone").replace(/\D/g,"").length>=7;
   if(email&&!okEmail){msg("البريد الإلكتروني غير صحيح. صحّحه أو اتركه فارغًا واكتب رقم هاتفك.","err");$("fEmail").focus();return}
+  if(email&&EMFAKE.test(email)){msg("هذا البريد لا يبدو حقيقيًا. البريد اختياري، فامسحه واكتفِ برقم هاتفك إن شئت.","err");$("fEmail").focus();return}
   if(!okEmail&&!okPhone){msg("اترك رقم هاتفك أو بريدك، لنتواصل معك إن احتجنا.","err");$("fPhone").focus();return}
-  const wants=role==="owner"&&$("fMail").checked;
-  if(wants&&!okEmail){msg("اكتب بريدك لنرسل لك الشعار، أو ألغِ خيار إرسال الشعار بالبريد.","err");$("fEmail").focus();return}
+  const wants=role==="owner"&&okEmail&&$("fMail").checked;
   const credit=$("fCredit").checked;
   if(credit&&!v("fPerson")){msg("اكتب اسمك لنذكره ضمن المساهمين.","err");$("fPerson").focus();return}
   if(!$("fPledge").checked){msg(role==="owner"?"يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.":"يُرجى تأكيد التعهد بصحة المعلومات.","err");return}
@@ -891,7 +903,7 @@ $("reg").addEventListener("submit",async e=>{
     if(role==="visitor"){msg(`جزاك الله خيرًا! وصلنا اقتراحك «${name}»، وسيظهر في الدليل بعد مراجعته، ولك أجر الدلالة على الخير إن شاء الله.`+(credit?" وسنذكر اسمك ضمن المساهمين.":""),"ok");return}
     msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?(j.logo==="later"?" وسيصلك الشعار على بريدك خلال يوم، ويمكنك تحميله الآن من قسم «حمّل الشعار».":j.logo==="dup"?" وقد أرسلنا الشعار إلى بريدك اليوم من قبل.":" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها."):" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
   }catch(err){
-    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
+    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="email"?"البريد الذي كتبته لا يبدو حقيقيًا أو لا يستقبل رسائل. صحّحه، أو امسحه واكتفِ برقم هاتفك؛ البريد اختياري.":String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
   }finally{b.disabled=false;b.textContent="أضف المحل إلى الدليل";tsReset("tsReg")}
 });
 

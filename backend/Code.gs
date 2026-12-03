@@ -75,6 +75,7 @@ function doPost(e) {
   let email = txt_(d.email, 120);
   const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
   if (!okEmail) email = '';
+  if (email && fakeEmail_(email)) return json_({ ok: false, error: 'email' }); // بريد وهمي أو نطاقه غير موجود
   const phone = txt_(d.phone, 30), okPhone = String(phone).replace(/\D/g, '').length >= 7;
   if (!name || (!okEmail && !okPhone)) return json_({ ok: false, error: 'invalid' });
   const contactKey = (email || String(phone).replace(/\D/g, '')).toLowerCase();
@@ -342,24 +343,97 @@ function fillCoordsNow() {
 /**
  * يستخرج الإحداثيات من رابط خرائط قوقل:
  * 1) من الرابط نفسه إن كان كاملًا، 2) وإلا يتبع تحويلات الرابط المختصر خطوة خطوة ويقرأ الرابط الكامل،
- * 3) وإلا يقرأ صفحة المكان نفسها.
+ * 3) وإلا يقرأ صفحة المكان نفسها، 4) وإلا يبحث عن اسم المكان الوارد في الرابط قرب مدينته.
  */
 function coordsFromMapUrl_(url, city) {
   const ref = CITY_LL[String(city || '')] || CITY_LL['طرابلس'];
   const inLibya = p => p && p.lat > 19 && p.lat < 34 && p.lng > 9 && p.lng < 26 ? p : null;
-  let u = String(url || '').trim();
+  let u = String(url || '').trim(), place = '';
   for (let hop = 0; hop < 5 && /^https:\/\//i.test(u); hop++) {
     const p = inLibya(parseCoords_(u)) || inLibya(plusCodeIn_(u, ref));
     if (p) return p;
+    place = placeName_(u) || place;
     const res = UrlFetchApp.fetch(u, { followRedirects: false, muteHttpExceptions: true,
       headers: { 'Accept-Language': 'ar,en' } });
     const code = res.getResponseCode(), h = res.getHeaders();
     const loc = h.Location || h.location;
     if (code >= 300 && code < 400 && loc) { u = loc; continue; }
-    if (code === 200) return inLibya(parseCoords_(res.getContentText().slice(0, 500000)));
-    return null;
+    if (code === 200) { const q = inLibya(parseCoords_(res.getContentText().slice(0, 500000))); if (q) return q; }
+    break;
   }
+  return place ? lookupPlace_(place, city, ref) : null;
+}
+
+/** اسم المكان من رابط مثل /maps/place/FIFTY+CAFE,+Unnamed+Road,+Tripoli/data=… أو ?q=اسم المكان */
+function placeName_(u) {
+  const m = String(u).match(/\/maps\/place\/([^\/@?]+)/) || String(u).match(/[?&]q=([^&]+)/);
+  if (!m) return '';
+  let t = m[1];
+  try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch (err) { t = t.replace(/\+/g, ' '); }
+  t = t.replace(/Unnamed Road|طريق بدون اسم|طريق غير مسمى/gi, '').replace(/\s*,\s*(,\s*)+/g, ', ').replace(/^[\s,،]+|[\s,،]+$/g, '').trim();
+  if (!t || /^-?\d{1,2}\.\d+\s*,\s*-?\d{1,3}\.\d+$/.test(t)) return ''; // إحداثيات لا اسم
+  return t.slice(0, 120);
+}
+
+/** يجد إحداثيات مكان باسمه، ولا يقبل إلا نتيجة لمنشأة قريبة من مدينة المحل (خلال 80 كم). */
+function lookupPlace_(place, city, ref) {
+  const known = !!CITY_LL[String(city || '')];
+  const near = p => p && p.lat > 19 && p.lat < 34 && p.lng > 9 && p.lng < 26 && (!known || kmBetween_(p, ref) <= 80) ? p : null;
+  const q = place + (city && place.indexOf(city) < 0 ? '، ' + city : '') + '، ليبيا';
+  try { // 1) خدمة الخرائط المدمجة في Apps Script (رسمية ومجانية)
+    const g = Maps.newGeocoder().setRegion('ly').geocode(q);
+    for (const r of (g.results || [])) {
+      if (!(r.types || []).some(t => /establishment|point_of_interest|premise/.test(t))) continue;
+      const p = near({ lat: r.geometry.location.lat, lng: r.geometry.location.lng });
+      if (p) return p;
+    }
+  } catch (err) {}
+  try { // 2) بحث خرائط قوقل: نأخذ أكثر زوج إحداثيات تكرارًا قرب المدينة
+    const t = UrlFetchApp.fetch('https://www.google.com/search?tbm=map&hl=ar&gl=ly&q=' + encodeURIComponent(q),
+      { muteHttpExceptions: true, headers: { 'Accept-Language': 'ar,en' } }).getContentText().slice(0, 300000);
+    const count = {};
+    (t.match(/\b(?:19|2\d|3[0-3])\.\d{4,},(?:9|1\d|2[0-5])\.\d{4,}\b/g) || []).forEach(k => {
+      const a = k.split(','), p = near({ lat: Number(a[0]), lng: Number(a[1]) });
+      if (p) count[k] = (count[k] || 0) + 1;
+    });
+    const best = Object.keys(count).sort((a, b) => count[b] - count[a])[0];
+    if (best) { const a = best.split(','); return { lat: Number(a[0]), lng: Number(a[1]) }; }
+  } catch (err) {}
   return null;
+}
+function kmBetween_(p, ll) {
+  const R = 6371, toR = Math.PI / 180, dLat = (p.lat - ll[0]) * toR, dLng = (p.lng - ll[1]) * toR;
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(ll[0] * toR) * Math.cos(p.lat * toR) * Math.sin(dLng / 2) ** 2;
+  return 2 * R * Math.asin(Math.sqrt(a));
+}
+
+/**
+ * يكشف البريد الوهمي: نطاقات الأمثلة والبريد المؤقت، والأسماء العبثية، والنطاقات التي لا تستقبل بريدًا أصلًا.
+ * (لا يكشف صندوقًا غير موجود في نطاق صحيح مثل gmail.com؛ هذا لا يُعرف إلا بالإرسال.)
+ */
+const FAKE_DOMAINS = /^(example\.(com|net|org)|test\.com|domain\.com|email\.test|mailinator\.com|yopmail\.com|guerrillamail\.(com|net)|sharklasers\.com|10minutemail\.com|tempmail\.(com|net)|temp-mail\.org|trashmail\.com|fakeinbox\.com|dispostable\.com|getnada\.com)$/i;
+const BIG_MAIL = /^(gmail|googlemail|hotmail|outlook|live|msn|yahoo|ymail|icloud|me|aol|protonmail|proton|yandex|zoho|gmx|mail)\.(com|me|net)$/i; // معروفة، لا داعي لفحص نطاقها
+function fakeEmail_(email) {
+  const at = email.lastIndexOf('@'), local = email.slice(0, at).toLowerCase(), dom = email.slice(at + 1).toLowerCase();
+  if (FAKE_DOMAINS.test(dom) || /\.(test|example|invalid|localhost|local)$/.test(dom)) return true;
+  if (/^(test|testing|asdf+|qwert?y?|aaa+|abc|abcd|xxx+|x|a|no|none|noemail|nomail|null|fake|123+|1234+)$/.test(local)) return true;
+  if (/^(gmail|googlemail)\.com$/.test(dom) && local.split('+')[0].replace(/\./g, '').length < 6) return true; // حساب Gmail لا يقل عن 6 أحرف
+  if (BIG_MAIL.test(dom)) return false;
+  const cache = CacheService.getScriptCache(), key = 'mx:' + dom, hit = cache.get(key);
+  if (hit) return hit === 'bad';
+  let bad = false;
+  try { // نسأل نظام أسماء النطاقات: هل لهذا النطاق خادم بريد؟
+    const ask = type => JSON.parse(UrlFetchApp.fetch('https://dns.google/resolve?name=' + encodeURIComponent(dom) + '&type=' + type,
+      { muteHttpExceptions: true }).getContentText() || '{}');
+    const mx = ask('MX');
+    if (mx.Status === 3) bad = true; // النطاق غير موجود
+    else if (mx.Status === 0 && !(mx.Answer || []).some(a => a.type === 15)) {
+      const a = ask('A');
+      bad = a.Status === 3 || (a.Status === 0 && !(a.Answer || []).length);
+    }
+  } catch (err) { bad = false; } // إن تعذّر الفحص لا نرفض
+  cache.put(key, bad ? 'bad' : 'ok', 21600);
+  return bad;
 }
 // مراكز المدن الليبية: مرجع لفك «رموز الموقع» المختصرة (Plus Codes) التي تعطيها روابط المشاركة أحيانًا
 const CITY_LL = {"طرابلس":[32.887,13.191],"بنغازي":[32.116,20.067],"مصراتة":[32.375,15.092],"الزاوية":[32.757,12.728],"سبها":[27.037,14.426],"زليتن":[32.467,14.569],"صبراتة":[32.793,12.484],"غريان":[32.172,13.02],"سرت":[31.205,16.588],"اجدابيا":[30.755,20.226],"درنة":[32.767,22.636],"طبرق":[32.076,23.96],"ترهونة":[32.435,13.634],"الكفرة":[24.182,23.282],"القبة":[32.762,22.246],"بني وليد":[31.757,13.993],"المرج":[32.492,20.831],"نالوت":[31.868,10.982],"صرمان":[32.756,12.572],"تاورغاء":[31.97,15.13],"يفرن":[32.063,12.528],"زوارة":[32.931,12.082],"أوباري":[26.59,12.776],"مرزق":[25.916,13.918],"البريقة":[30.406,19.578],"هون":[29.127,15.948],"جالو":[29.034,21.553],"سلوق":[31.668,20.252],"الأصابعة":[32.02,12.88],"الزنتان":[31.932,12.249],"الجفرة":[29.13,15.95],"مزدة":[31.446,12.984],"البطنان":[32.08,23.96],"الجبل الأخضر":[32.762,21.755],"الواحات":[29.03,21.55],"وادي الشاطئ":[27.55,14.27],"وادي الحياة":[26.55,13.0],"غات":[24.963,10.18],"المرقب":[32.649,14.262],"الجفارة":[32.531,13.02],"الجبل الغربي":[32.06,12.7],"توكرة":[32.535,20.578],"الأبيار":[32.19,20.597],"أوجلة":[29.141,21.287],"مردة":[29.23,19.21],"راس لانوف":[30.48,18.55],"ودان":[29.161,16.139],"براك":[27.548,14.276],"الماية":[32.77,12.93],"الجميل":[32.85,12.06],"غدامس":[30.132,9.5],"سوسة":[32.898,21.963],"العجيلات":[32.757,12.376],"رقدالين":[32.89,11.88],"زلطن":[32.947,11.866],"مسلاتة":[32.616,14.0],"الخمس":[32.649,14.262],"قصر الاخيار":[32.71,13.85]};
