@@ -288,7 +288,8 @@ form.reg textarea{min-height:140px;border:1px solid var(--line);background:var(-
 @media(prefers-color-scheme:dark){.row .m2.unk,.unk{color:#ff9d92}}
 .row .m2{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .row .m2 b{font-weight:500;color:var(--ink)}
-.tag.sug{background:transparent;border:1px dashed var(--line)}
+.tag.sug{background:#e3edfb;color:#1d5fbf}
+@media(prefers-color-scheme:dark){.tag.sug{background:#1a2740;color:#9cc2ff}}
 .gate{background:var(--paper);border-radius:14px;padding:14px 16px;font-size:15px}
 .kit{position:sticky;top:90px;background:var(--paper);border-radius:22px;padding:22px;display:grid;gap:14px}
 .kit h2{font-size:24px}
@@ -554,8 +555,8 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <fieldset>
         <legend>من أنت بالنسبة لهذا المحل؟ <i>*</i></legend>
         <div class="roles" role="radiogroup" aria-label="من أنت بالنسبة لهذا المحل؟">
-          <label class="role"><input type="radio" name="fRole" value="owner"><span><b>صاحب المحل أو أحد العاملين فيه</b><small>يظهر المحل بعلامة «مؤكَّد من صاحبه»</small></span></label>
-          <label class="role"><input type="radio" name="fRole" value="visitor"><span><b>زبون أو شخص يعرف المحل</b><small>يظهر بعلامة «اقتراح زائر» حتى يؤكده صاحبه</small></span></label>
+          <label class="role"><input type="radio" name="fRole" value="owner"><span><b>صاحب المحل أو أحد العاملين فيه</b><small>يظهر المحل بعلامة «✓ مؤكَّد من صاحبه»</small></span></label>
+          <label class="role"><input type="radio" name="fRole" value="visitor"><span><b>زبون أو شخص يعرف المحل</b><small>يظهر بعلامة «🌱 مساهمة زائر» حتى يؤكده صاحبه</small></span></label>
         </div>
       </fieldset>
       <div id="fAfterRole" hidden>
@@ -619,7 +620,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <h2>أسئلة شائعة</h2>
       <details><summary>هل التسجيل في الدليل مجاني؟</summary><p>نعم، التسجيل مجاني تمامًا، وكذلك تحميل الشعار واستخدامه.</p></details>
       <details><summary>هل يجب أن أفتح بعد الفجر كل يوم؟</summary><p>يكفي أن تلتزم بالموعد الذي سجّلته في الأيام التي تعمل فيها. وإن تغيّر موعدك فأخبرنا من هذه الصفحة لنحدّث بياناتك.</p></details>
-      <details><summary>أعرف محلًا يفتح مع الفجر ولست صاحبه، هل أضيفه؟</summary><p>نعم، وهذا من أكبر ما يساعد الحملة. اضغط «أضف محلًا»، واختر في آخر النموذج «زبون أو شخص يعرف المحل». يظهر المحل بعلامة «اقتراح زائر» حتى يؤكده صاحبه.</p></details>
+      <details><summary>أعرف محلًا يفتح مع الفجر ولست صاحبه، هل أضيفه؟</summary><p>نعم، وهذا من أكبر ما يساعد الحملة. اضغط «أضف محلًا»، واختر في آخر النموذج «زبون أو شخص يعرف المحل». يظهر المحل بعلامة «🌱 مساهمة زائر» حتى يؤكده صاحبه.</p></details>
       <details><summary>متى يظهر محلي في الدليل؟</summary><p>بعد أن يراجع فريق الحملة بياناته. نراجع التسجيلات حتى لا يظهر في الدليل محل وهمي أو معلومة خاطئة.</p></details>
       <details><summary>كيف أعدّل بيانات محلي أو أحذفه؟</summary><p>اختر «تعديل أو حذف بيانات محلي» في النموذج، واكتب اسم محلك وما تريد تغييره، والبريد الذي سجّلت به.</p></details>
       <details><summary>وجدت في الدليل محلًا لا يفتح بعد الفجر، ماذا أفعل؟</summary><p>اضغط «إبلاغ عن خطأ» تحت اسم المحل في صفحة البحث، أو اختر «إبلاغ عن معلومة غير صحيحة» هنا. نتحقق من الأمر ونصحّحه.</p></details>
@@ -778,7 +779,7 @@ const renderFind=()=>{
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
     return `<article class="row${me?"":" nokm"}">
       ${me?`<div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>`:""}
-      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src==="s"?'<span class="tag sug">اقتراح زائر</span>':s.src==="o"?'<span class="tag own">✓ مؤكَّد من صاحبه</span>':""}</span></h3>
+      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src==="s"?'<span class="tag sug">🌱 مساهمة زائر</span>':s.src==="o"?'<span class="tag own">✓ مؤكَّد من صاحبه</span>':""}</span></h3>
         <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
         ${s.t?`<p class="t">${esc(tLabel(s.t))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
         ${s.days?`<p class="m2">أيام العمل: <b>${esc(s.days)}</b></p>`:'<p class="m2 unk">أيام العمل: لم تُذكر بعد</p>'}
