@@ -660,9 +660,10 @@ const syncName=()=>{const u=CAT_UI[catVal()];$("nameLbl").textContent=u?u[1]:"ا
 $("fCats").addEventListener("change",syncName);
 const drawChips=()=>{$("chips").innerHTML=["الكل",...CATS].map(c=>`<button class="chip" type="button" aria-pressed="${c===cat}" data-c="${esc(c)}">${esc(c)}</button>`).join("")};
 
+const MAPURL=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6})\/[^\s<>"']*$/i;
 const clean=d=>{
   if(!d||typeof d!=="object")return null;
-  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":""};
+  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":"",m:MAPURL.test(String(d.m||""))?String(d.m).slice(0,300):""};
   const lat=Number(d.lat),lng=Number(d.lng);
   if(d.lat!==""&&d.lat!=null&&isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){const flip=(lat<18||lat>34)&&lng>=18&&lng<=34&&lat>=8&&lat<=26;s.lat=flip?lng:lat;s.lng=flip?lat:lng}
   return s.n?s:null;
@@ -680,7 +681,7 @@ const renderFind=()=>{
   if(!list.length&&!loaded&&!loadErr){$("list").innerHTML="";return}
   $("list").innerHTML=list.length?list.map((s,i)=>{
     const k=s.d!=null?fmtKm(s.d):null;
-    const map=isNum(s.lat)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";
+    const map=s.m?esc(s.m):isNum(s.lat)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
     return `<article class="row">
       <div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>
@@ -690,7 +691,7 @@ const renderFind=()=>{
         ${s.days?`<p class="m2">أيام العمل: <b>${esc(s.days)}</b></p>`:'<p class="m2 unk">أيام العمل: لم تُذكر بعد</p>'}
         ${s.note?`<p class="m2">${esc(s.note)}</p>`:""}
         <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p></div>
-      <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a><a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:'<span class="m2 unk">الموقع على الخريطة: لم يُحدَّد بعد</span>'}</div>
+      <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a>${dir?`<a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:""}`:'<span class="m2 unk">الموقع على الخريطة: لم يُحدَّد بعد</span>'}</div>
     </article>`}).join(""):`<div class="empty"><p>${shops.length?"لا توجد نتائج في هذا البحث.":"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أرسل له رابط الموقع ليسجّل نفسه، أو اقترحه علينا.</p><a class="btn" href="#join">سجّل محلك</a> <button class="btn ghost" type="button" data-suggest>اقترح محلًا</button></div>`;
 };
 const load=async()=>{
@@ -785,7 +786,7 @@ document.addEventListener("click",e=>{
 $("list").addEventListener("click",e=>{
   const sh=e.target.closest("[data-share-shop]"),rp=e.target.closest("[data-report]");
   const s=sh?lastList[sh.dataset.shareShop]:rp?lastList[rp.dataset.report]:null;if(!s)return;
-  if(sh){const where=s.city+(s.a?" – "+s.a:"");const map=isNum(s.lat)?`\nعلى الخريطة: https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";share(`«${s.n}»${s.t?" "+tLabel(s.t):""}${s.days?"، أيام العمل: "+s.days:""} (${s.c}، ${where}).${map}\nوجدته في دليل «نفتح مع الفجر»:`,SITE+"#find")}
+  if(sh){const where=s.city+(s.a?" – "+s.a:"");const map=s.m?`\nعلى الخريطة: ${s.m}`:isNum(s.lat)?`\nعلى الخريطة: https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";share(`«${s.n}»${s.t?" "+tLabel(s.t):""}${s.days?"، أيام العمل: "+s.days:""} (${s.c}، ${where}).${map}\nوجدته في دليل «نفتح مع الفجر»:`,SITE+"#find")}
   else openContact("إبلاغ عن معلومة غير صحيحة",s.n+" – "+s.city+(s.a?" – "+s.a:""));
 });
 const renderJoined=()=>{const n=shops.length,el=$("joined");if(n>=5){el.hidden=false;el.innerHTML=`انضم إلى الدليل حتى الآن <b>${n}</b> من المحلات والجهات`}else el.hidden=true};

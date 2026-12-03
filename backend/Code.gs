@@ -19,7 +19,7 @@ const SHEET = 'التسجيلات';
 const STATUS = { pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض' };
 const HEAD = ['تاريخ التسجيل', 'الحالة', 'اسم المحل أو الجهة', 'النشاط', 'المدينة', 'الحي',
   'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول', 'البريد الإلكتروني', 'الهاتف',
-  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر'];
+  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر', 'رابط الخريطة'];
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const COL = { status: 2, sent: 14 };
 
@@ -50,7 +50,7 @@ function doGet(e) {
     n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
     t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
     lat: num_(r[7]), lng: num_(r[8]),
-    days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : ''
+    days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : '', m: mapUrl_(r[17])
   }));
   const out = { ok: true, shops: shops };
   cache.put('shops', JSON.stringify(out), 120); // يتحدّث الدليل خلال دقيقتين من أي تعديل
@@ -209,5 +209,10 @@ function sheet_() {
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function txt_(v, n) { return String(v == null ? '' : v).replace(/[\u0000-\u001f]/g, ' ').trim().slice(0, n); }
 function safe_(s) { return /^[=+\-@]/.test(s) ? "'" + s : s; }
+/** يقبل روابط خرائط قوقل فقط (المختصرة والكاملة). */
+function mapUrl_(v) {
+  const u = String(v || '').trim();
+  return /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google\.[a-z.]{2,6}\/maps|maps\.google\.[a-z.]{2,6})\/[^\s<>"']*$/i.test(u) ? u.slice(0, 300) : '';
+}
 function num_(v) { const n = Number(v); return v === '' || !isFinite(n) ? '' : n; }
 function esc_(s) { return String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])); }
