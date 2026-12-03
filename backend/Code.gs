@@ -76,7 +76,7 @@ function doPost(e) {
   let hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
   const mapLink = mapUrl_(d.map);
   if (!hasLoc && mapLink) {
-    const p = coordsFromMapUrl_(mapLink);
+    const p = coordsFromMapUrl_(mapLink, d.city);
     if (p) { lat = p.lat; lng = p.lng; hasLoc = true; }
   }
   const time = d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
@@ -319,7 +319,7 @@ function fillCoords_(sh, rows, max) {
     if (cache.get('nomap:' + link)) continue;
     done++;
     let p = null;
-    try { p = coordsFromMapUrl_(link); } catch (err) { p = null; }
+    try { p = coordsFromMapUrl_(link, r[4]); } catch (err) { p = null; }
     if (!p) { cache.put('nomap:' + link, '1', 21600); continue; } // لا نعيد المحاولة قبل 6 ساعات
     sh.getRange(i + 2, 8, 1, 2).setValues([[p.lat, p.lng]]);
     r[7] = p.lat; r[8] = p.lng;
@@ -336,21 +336,62 @@ function fillCoordsNow() {
  * 1) من الرابط نفسه إن كان كاملًا، 2) وإلا يتبع تحويلات الرابط المختصر خطوة خطوة ويقرأ الرابط الكامل،
  * 3) وإلا يقرأ صفحة المكان نفسها.
  */
-function coordsFromMapUrl_(url) {
+function coordsFromMapUrl_(url, city) {
+  const ref = CITY_LL[String(city || '')] || CITY_LL['طرابلس'];
+  const inLibya = p => p && p.lat > 19 && p.lat < 34 && p.lng > 9 && p.lng < 26 ? p : null;
   let u = String(url || '').trim();
   for (let hop = 0; hop < 5 && /^https:\/\//i.test(u); hop++) {
-    const p = parseCoords_(u);
+    const p = inLibya(parseCoords_(u)) || inLibya(plusCodeIn_(u, ref));
     if (p) return p;
     const res = UrlFetchApp.fetch(u, { followRedirects: false, muteHttpExceptions: true,
       headers: { 'Accept-Language': 'ar,en' } });
     const code = res.getResponseCode(), h = res.getHeaders();
     const loc = h.Location || h.location;
     if (code >= 300 && code < 400 && loc) { u = loc; continue; }
-    if (code === 200) return parseCoords_(res.getContentText().slice(0, 500000));
+    if (code === 200) return inLibya(parseCoords_(res.getContentText().slice(0, 500000)));
     return null;
   }
   return null;
 }
+// مراكز المدن الليبية: مرجع لفك «رموز الموقع» المختصرة (Plus Codes) التي تعطيها روابط المشاركة أحيانًا
+const CITY_LL = {"طرابلس":[32.887,13.191],"بنغازي":[32.116,20.067],"مصراتة":[32.375,15.092],"الزاوية":[32.757,12.728],"سبها":[27.037,14.426],"زليتن":[32.467,14.569],"صبراتة":[32.793,12.484],"غريان":[32.172,13.02],"سرت":[31.205,16.588],"اجدابيا":[30.755,20.226],"درنة":[32.767,22.636],"طبرق":[32.076,23.96],"ترهونة":[32.435,13.634],"الكفرة":[24.182,23.282],"القبة":[32.762,22.246],"بني وليد":[31.757,13.993],"المرج":[32.492,20.831],"نالوت":[31.868,10.982],"صرمان":[32.756,12.572],"تاورغاء":[31.97,15.13],"يفرن":[32.063,12.528],"زوارة":[32.931,12.082],"أوباري":[26.59,12.776],"مرزق":[25.916,13.918],"البريقة":[30.406,19.578],"هون":[29.127,15.948],"جالو":[29.034,21.553],"سلوق":[31.668,20.252],"الأصابعة":[32.02,12.88],"الزنتان":[31.932,12.249],"الجفرة":[29.13,15.95],"مزدة":[31.446,12.984],"البطنان":[32.08,23.96],"الجبل الأخضر":[32.762,21.755],"الواحات":[29.03,21.55],"وادي الشاطئ":[27.55,14.27],"وادي الحياة":[26.55,13.0],"غات":[24.963,10.18],"المرقب":[32.649,14.262],"الجفارة":[32.531,13.02],"الجبل الغربي":[32.06,12.7],"توكرة":[32.535,20.578],"الأبيار":[32.19,20.597],"أوجلة":[29.141,21.287],"مردة":[29.23,19.21],"راس لانوف":[30.48,18.55],"ودان":[29.161,16.139],"براك":[27.548,14.276],"الماية":[32.77,12.93],"الجميل":[32.85,12.06],"غدامس":[30.132,9.5],"سوسة":[32.898,21.963],"العجيلات":[32.757,12.376],"رقدالين":[32.89,11.88],"زلطن":[32.947,11.866],"مسلاتة":[32.616,14.0],"الخمس":[32.649,14.262],"قصر الاخيار":[32.71,13.85]};
+
+/** يجد رمز موقع (Plus Code) في رابط مثل ?q=V877+6R3+اسم المكان ويحوّله إلى إحداثيات. */
+function plusCodeIn_(u, ref) {
+  const A = '23456789CFGHJMPQRVWX';
+  const m = String(u).match(/[?&](?:q|query)=([23456789CFGHJMPQRVWX]{2,8})(?:\+|%2B)([23456789CFGHJMPQRVWX]{2,3})/i);
+  if (!m) return null;
+  let code = (m[1] + '+' + m[2]).toUpperCase();
+  const sep = code.indexOf('+');
+  const decode = full => { // مركز الخلية
+    const c = full.replace('+', '');
+    let lat = -90, lng = -180, res = 20;
+    for (let i = 0; i < Math.min(c.length, 10); i += 2) {
+      lat += A.indexOf(c[i]) * res; lng += A.indexOf(c[i + 1]) * res;
+      if (i + 2 < Math.min(c.length, 10)) res /= 20;
+    }
+    let latRes = res, lngRes = res;
+    for (let i = 10; i < c.length; i++) {
+      const d = A.indexOf(c[i]); latRes /= 5; lngRes /= 4;
+      lat += Math.floor(d / 4) * latRes; lng += (d % 4) * lngRes;
+    }
+    return { lat: lat + latRes / 2, lng: lng + lngRes / 2 };
+  };
+  if (sep === 8) return decode(code);
+  if (!ref || sep < 2 || sep % 2) return null;
+  // رمز مختصر: نكمله من مرجع قريب (مركز المدينة) كما تنص مواصفة Open Location Code
+  const pad = 8 - sep, resolution = Math.pow(20, 2 - pad / 2), half = resolution / 2;
+  let latV = ref[0] + 90, lngV = ref[1] + 180, prefix = '', r = 20;
+  for (let i = 0; i < 4 && prefix.length < pad; i++) {
+    const a = Math.floor(latV / r), b = Math.floor(lngV / r);
+    latV -= a * r; lngV -= b * r; prefix += A[a] + A[b]; r /= 20;
+  }
+  const p = decode(prefix.slice(0, pad) + code);
+  if (ref[0] + half < p.lat) p.lat -= resolution; else if (ref[0] - half > p.lat) p.lat += resolution;
+  if (ref[1] + half < p.lng) p.lng -= resolution; else if (ref[1] - half > p.lng) p.lng += resolution;
+  return { lat: Math.round(p.lat * 1e7) / 1e7, lng: Math.round(p.lng * 1e7) / 1e7 };
+}
+
 function parseCoords_(s) {
   let t = String(s || '');
   try { t = decodeURIComponent(t.replace(/\+/g, ' ')); } catch (err) {}
