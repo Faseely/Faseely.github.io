@@ -619,7 +619,7 @@ function accRow_(uid) {
   const i = rows.findIndex(r => r[0] === uid);
   if (i < 0) return null;
   const r = rows[i];
-  return { row: i + 2, id: r[0], name: String(r[2]), email: String(r[3]), code: String(r[5]), inviter: String(r[6]), show: r[7] !== 'لا', status: r[8] };
+  return { row: i + 2, id: r[0], name: String(r[2]), email: String(r[3]), code: String(r[5]), inviter: String(r[6]), listed: r[7] !== 'لا', status: r[8] };
 }
 function cleanName_(v) {
   return String(v == null ? '' : v).replace(/[\u0000-\u001f<>@]/g, ' ').replace(/https?:\/\/\S+|www\.\S+/gi, '').replace(/\s+/g, ' ').trim().slice(0, 30);
@@ -687,7 +687,7 @@ function meOf_(acc) {
   const m = pointsMap_()[acc.id] || { shops: 0, confirms: 0, comments: 0, invites: 0, p: 0 };
   const pend = rows_(sheet_()).filter(r => r[20] === acc.id && r[1] === STATUS.pending).length;
   const t = titleOf_(m.p);
-  return { id: acc.id, name: acc.name, email: acc.email, code: acc.code, show: acc.show, p: m.p, title: t.t, next: t.next,
+  return { id: acc.id, name: acc.name, email: acc.email, code: acc.code, listed: acc.listed, p: m.p, title: t.t, next: t.next,
     parts: { shops: m.shops, confirms: m.confirms, comments: m.comments, invites: m.invites, pending: pend }, pts: POINTS };
 }
 function profile_(acc, d) {
@@ -695,7 +695,7 @@ function profile_(acc, d) {
   if (d.name != null && name.length < 2) return { ok: false, error: 'name' };
   const sh = accSheet_();
   if (d.name != null) sh.getRange(acc.row, 3).setValue(safe_(name));
-  if (typeof d.show === 'boolean') sh.getRange(acc.row, 8).setValue(d.show ? 'نعم' : 'لا');
+  if (typeof d.listed === 'boolean') sh.getRange(acc.row, 8).setValue(d.listed ? 'نعم' : 'لا');
   bust_('top', 'stats');
   return { ok: true, me: meOf_(accRow_(acc.id)) };
 }
