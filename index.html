@@ -91,6 +91,9 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .slides::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(to top,#0b0e1fcc 0%,transparent 38%);pointer-events:none}
 .scap{position:absolute;z-index:3;inset-inline:16px;bottom:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:500;line-height:1.5;text-shadow:0 1px 6px #0008}
 .tag2{background:#ffffff26;backdrop-filter:blur(4px);font-size:12px;padding:2px 10px;border-radius:999px;text-shadow:none}
+.spause{position:absolute;z-index:3;top:10px;inset-inline-end:10px;width:36px;height:36px;border:0;border-radius:999px;background:#0b0e1f99;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
+.spause svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.spause:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
 .dots{position:absolute;z-index:3;bottom:8px;inset-inline:0;display:flex;justify-content:center;gap:2px}
 .dots button{width:32px;height:32px;border:0;background:none;cursor:pointer;display:grid;place-items:center;padding:0}
 .dots button::before{content:"";width:8px;height:8px;border-radius:999px;background:#ffffff80;transition:width .3s,background .3s}
@@ -146,7 +149,7 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 
 /* phone */
 .pgrid{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr);gap:clamp(24px,5vw,72px);align-items:center}
-.pgrid img{width:100%;max-width:380px;border-radius:26px;display:block;margin-inline:auto;box-shadow:0 30px 60px -28px #0007}
+.pgrid img{width:100%;height:auto;max-width:380px;border-radius:26px;display:block;margin-inline:auto;box-shadow:0 30px 60px -28px #0007}
 .ticks{list-style:none;padding:0;margin:18px 0 26px;display:grid;gap:12px}
 .ticks li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px}
 .ticks li::before{content:"";width:22px;height:22px;margin-top:5px;border-radius:50%;background:var(--dawn) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3'%3E%3Cpath d='M6 12l4 4 8-8'/%3E%3C/svg%3E") center/14px no-repeat}
@@ -252,7 +255,7 @@ form.reg textarea{min-height:140px;border:1px solid var(--line);background:var(-
 .faq .btn{margin-top:14px}
 .rowlinks{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .lnk{background:none;border:0;padding:6px 0;min-height:32px;color:var(--indigo);font:inherit;font-size:14px;font-weight:500;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
-.row .m2.unk,.unk{color:#c0645b}
+.row .m2.unk,.unk{color:#b3534a}
 @media(prefers-color-scheme:dark){.row .m2.unk,.unk{color:#ff9d92}}
 .row .m2{margin:2px 0 0;font-size:14px;color:var(--mute)}
 .row .m2 b{font-weight:500;color:var(--ink)}
@@ -343,18 +346,19 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       </div>
       <figure class="hfig" id="show" aria-roledescription="عرض صور" aria-label="صور توضيحية للحملة">
         <div class="slides" id="slides">
-          <img class="on" src="img/grocer-2.jpg" alt="محل خضروات وفواكه يحمل شعار الحملة، والمصلّون يشترون منه" data-cap="محل خضروات وفواكه يستقبل المصلّين بعد صلاة الفجر">
-          <img src="img/bakery-2.jpg" alt="مخبز وحلويات يحمل شعار الحملة على واجهته" data-cap="مخبز وحلويات يفتح أبوابه مع أول النهار" loading="lazy">
-          <img src="img/pharmacy-2.jpg" alt="صيدلية تحمل شعار الحملة على لوحتها" data-cap="صيدلية تستقبل المرضى بعد صلاة الفجر" loading="lazy">
-          <img src="img/clothes-2.jpg" alt="محل ملابس أطفال يحمل شعار الحملة على لوحته" data-cap="محل ملابس يضع الشعار بجانب اسمه" loading="lazy">
-          <img src="img/print-2.jpg" alt="مطبعة ومركز تصوير يحمل شعار الحملة على واجهته" data-cap="مطبعة تستقبل الطلاب والموظفين قبل الدوام" loading="lazy">
-          <img src="img/tires-2.jpg" alt="محل لتصليح الإطارات يحمل شعار الحملة على لوحته" data-cap="محل لتصليح الإطارات يخدم السائقين قبل الدوام" loading="lazy">
-          <img src="img/gym-2.jpg" alt="نادٍ رياضي يحمل شعار الحملة على لوحته" data-cap="نادٍ رياضي يستقبل روّاده بعد صلاة الفجر" loading="lazy">
-          <img src="img/civil-2.jpg" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" data-cap="جهة حكومية تستقبل المعاملات بعد صلاة الفجر" loading="lazy">
-          <img src="img/school-2.jpg" alt="بوابة مدرسة وبجانبها لافتة الحملة" data-cap="مدرسة تستقبل التلاميذ مع أول النهار" loading="lazy">
+          <img class="on" src="img/grocer-2-960.webp" srcset="img/grocer-2-640.webp 640w, img/grocer-2-960.webp 960w, img/grocer-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="محل خضروات وفواكه يحمل شعار الحملة، والمصلّون يشترون منه" data-cap="محل خضروات وفواكه يستقبل المصلّين بعد صلاة الفجر" fetchpriority="high">
+          <img data-src="img/bakery-2-960.webp" data-srcset="img/bakery-2-640.webp 640w, img/bakery-2-960.webp 960w, img/bakery-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="مخبز وحلويات يحمل شعار الحملة على واجهته" data-cap="مخبز وحلويات يفتح أبوابه مع أول النهار">
+          <img data-src="img/pharmacy-2-960.webp" data-srcset="img/pharmacy-2-640.webp 640w, img/pharmacy-2-960.webp 960w, img/pharmacy-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="صيدلية تحمل شعار الحملة على لوحتها" data-cap="صيدلية تستقبل المرضى بعد صلاة الفجر">
+          <img data-src="img/clothes-2-960.webp" data-srcset="img/clothes-2-640.webp 640w, img/clothes-2-960.webp 960w, img/clothes-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="محل ملابس أطفال يحمل شعار الحملة على لوحته" data-cap="محل ملابس يضع الشعار بجانب اسمه">
+          <img data-src="img/print-2-960.webp" data-srcset="img/print-2-640.webp 640w, img/print-2-960.webp 960w, img/print-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="مطبعة ومركز تصوير يحمل شعار الحملة على واجهته" data-cap="مطبعة تستقبل الطلاب والموظفين قبل الدوام">
+          <img data-src="img/tires-2-960.webp" data-srcset="img/tires-2-640.webp 640w, img/tires-2-960.webp 960w, img/tires-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="محل لتصليح الإطارات يحمل شعار الحملة على لوحته" data-cap="محل لتصليح الإطارات يخدم السائقين قبل الدوام">
+          <img data-src="img/gym-2-960.webp" data-srcset="img/gym-2-640.webp 640w, img/gym-2-960.webp 960w, img/gym-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="نادٍ رياضي يحمل شعار الحملة على لوحته" data-cap="نادٍ رياضي يستقبل روّاده بعد صلاة الفجر">
+          <img data-src="img/civil-2-960.webp" data-srcset="img/civil-2-640.webp 640w, img/civil-2-960.webp 960w, img/civil-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="مدخل جهة حكومية وبجانبه لافتة الحملة" data-cap="جهة حكومية تستقبل المعاملات بعد صلاة الفجر">
+          <img data-src="img/school-2-960.webp" data-srcset="img/school-2-640.webp 640w, img/school-2-960.webp 960w, img/school-2-1200.webp 1200w" sizes="(max-width:860px) 92vw, 560px" alt="بوابة مدرسة وبجانبها لافتة الحملة" data-cap="مدرسة تستقبل التلاميذ مع أول النهار">
         </div>
         <figcaption class="scap"><span class="tag2">تصوّر توضيحي</span><span id="slideCap" aria-live="polite">محل خضروات وفواكه يستقبل المصلّين بعد صلاة الفجر</span></figcaption>
         <div class="dots" id="dots" role="group" aria-label="اختيار الصورة"></div>
+        <button class="spause" id="sPause" type="button" aria-pressed="false" aria-label="إيقاف عرض الصور"></button>
       </figure>
       <div class="hbtns">
         <a class="btn big" href="#find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث عن أقرب محل</a>
@@ -417,7 +421,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 
   <div class="band">
     <div class="wrap pgrid">
-      <img src="img/phone-2.jpg" alt="الدليل معروضًا على شاشة هاتف" loading="lazy">
+      <img src="img/phone-2-640.webp" width="640" height="1138" alt="الدليل معروضًا على شاشة هاتف" loading="lazy" decoding="async">
       <div>
         <h2 class="h2">دليل يعرّفك بمن يفتح الآن</h2>
         <p class="sub">المشكلة اليوم ليست في غياب المحلات التي تفتح مبكرًا، بل في أننا لا نعرفها. لذلك يجمعها الدليل في مكان واحد.</p>
@@ -515,9 +519,9 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       </fieldset>
       <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="fWeb" tabindex="-1" autocomplete="off"></label>
       <label class="check"><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
-      <label class="check"><input type="checkbox" id="fPledge">أتعهد بفتح أبوابي بعد صلاة الفجر، وبتحديث بياناتي إن تغيّر الموعد. <i>*</i></label>
+      <label class="check"><input type="checkbox" id="fPledge">أتعهد بفتح أبوابي بعد صلاة الفجر وبتحديث بياناتي إن تغيّر الموعد، وأوافق على نشر اسم المحل ونشاطه وموقعه وموعد فتحه في الدليل. <i>*</i></label>
       <button class="btn big" type="submit" id="fSubmit">سجّلني في الدليل</button>
-      <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما الاسم والبريد والهاتف فتبقى لدى فريق الحملة للتواصل معك، ولا تُنشر.</p>
+      <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما الاسم والبريد والهاتف فتبقى لدى فريق الحملة للتواصل معك، ولا تُنشر. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
 
     <aside class="kit" id="kit">
@@ -553,7 +557,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       </div>
       <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="cWeb" tabindex="-1" autocomplete="off"></label>
       <button class="btn big" type="submit" id="cSubmit">أرسل الرسالة</button>
-      <p class="hint">لا تُنشر رسائلك ولا بيانات تواصلك، وتصل إلى فريق الحملة وحده.</p>
+      <p class="hint">لا تُنشر رسائلك ولا بيانات تواصلك، وتصل إلى فريق الحملة وحده. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
     <aside class="kit faq">
       <h2>أسئلة شائعة</h2>
@@ -562,6 +566,12 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <details><summary>متى يظهر محلي في الدليل؟</summary><p>بعد أن يراجع فريق الحملة بياناته. نراجع التسجيلات حتى لا يظهر في الدليل محل وهمي أو معلومة خاطئة.</p></details>
       <details><summary>كيف أعدّل بيانات محلي أو أحذفه؟</summary><p>اختر «تعديل أو حذف بيانات محلي» في النموذج، واكتب اسم محلك وما تريد تغييره، والبريد الذي سجّلت به.</p></details>
       <details><summary>وجدت في الدليل محلًا لا يفتح بعد الفجر، ماذا أفعل؟</summary><p>اضغط «إبلاغ عن خطأ» تحت اسم المحل في صفحة البحث، أو اختر «إبلاغ عن معلومة غير صحيحة» هنا. نتحقق من الأمر ونصحّحه.</p></details>
+      <details id="privacy"><summary>ماذا تفعلون ببياناتي؟</summary>
+        <p>ننشر في الدليل بيانات المحل فقط: اسمه ونشاطه ومدينته ومنطقته وموقعه على الخريطة وموعد فتحه وأيام عمله.</p>
+        <p>اسم المسؤول وبريده وهاتفه، ورسائل هذه الصفحة، تُحفظ في جدول خاص على خدمات قوقل لا يطّلع عليه إلا فريق الحملة. نستخدمها للتواصل معك بشأن الحملة ولإرسال الشعار، ولا نبيعها ولا نشاركها مع أحد.</p>
+        <p>حين تضغط «استخدم موقعي» يُحسب موقعك على جهازك فقط لترتيب المحلات، ولا يُرسل إلينا. ولا نستخدم أدوات تتبّع ولا إعلانات.</p>
+        <p>لتعديل بياناتك أو حذفها اختر «تعديل أو حذف بيانات محلي» في النموذج أعلاه.</p>
+      </details>
       <details><summary>هل يمكنني استخدام الشعار أو تطوير الفكرة؟</summary><p>نعم، الفكرة والشعار متاحان لكل من أراد أن يحملهما وينشرهما ويطوّرهما.</p></details>
       <button class="btn ghost" type="button" data-share-campaign style="justify-self:start">شارك الحملة مع غيرك</button>
     </aside>
@@ -591,6 +601,7 @@ const CONFIG={API:"https://script.google.com/macros/s/AKfycbwwcc6eO7houo_DCpfr5W
 {
 const $=id=>document.getElementById(id);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const T0=Date.now(),FT={};document.addEventListener("focusin",e=>{const f=e.target.closest&&e.target.closest("form");if(f&&f.id&&!FT[f.id])FT[f.id]=Date.now()});const ftOf=id=>Date.now()-(FT[id]||T0);
 const store={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
 const API=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(CONFIG.API)?CONFIG.API:"";
 
@@ -613,11 +624,12 @@ let me=store.get("fajrMe",null),pref=store.get("fajrPref",{city:"",area:""}),cat
 /* ---------- routing ---------- */
 const PAGES=["home","find","join","contact"];
 const route=()=>{
-  let h=location.hash.slice(1);
+  let h=location.hash.slice(1);const priv=h==="privacy";if(priv)h="contact";
   if(!PAGES.includes(h))h="home";
   for(const p of PAGES)$("p-"+p).hidden=p!==h;
   document.querySelectorAll("[data-r]").forEach(a=>{if(a.dataset.r===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   window.scrollTo(0,0);
+  if(priv){const d=$("privacy");d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)}
 };
 window.addEventListener("hashchange",route);
 
@@ -728,10 +740,17 @@ $("sort").addEventListener("change",renderFind);
 {
 const imgs=[...$("slides").querySelectorAll("img")],cap=$("slideCap"),dots=$("dots");
 const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-let cur=0,timer=null;
+let cur=0,timer=null,paused=false,hover=false;
+const ld=im=>{if(im&&im.dataset.srcset){im.srcset=im.dataset.srcset;im.src=im.dataset.src;im.removeAttribute("data-srcset");im.removeAttribute("data-src")}};
 dots.innerHTML=imgs.map((_,i)=>`<button type="button" aria-label="الصورة ${i+1}" aria-current="${i===0}"></button>`).join("");
-const show=i=>{cur=(i+imgs.length)%imgs.length;imgs.forEach((im,k)=>{im.classList.toggle("on",k===cur);if(k===cur){im.style.animation="none";void im.offsetWidth;im.style.animation=""}});cap.textContent=imgs[cur].dataset.cap;[...dots.children].forEach((d,k)=>d.setAttribute("aria-current",k===cur))};
-const play=()=>{clearInterval(timer);if(!reduce)timer=setInterval(()=>{if(!document.hidden&&!$("p-home").hidden)show(cur+1)},4500)};
+const show=i=>{cur=(i+imgs.length)%imgs.length;ld(imgs[cur]);ld(imgs[(cur+1)%imgs.length]);imgs.forEach((im,k)=>{im.classList.toggle("on",k===cur);if(k===cur){im.style.animation="none";void im.offsetWidth;im.style.animation=""}});cap.textContent=imgs[cur].dataset.cap;[...dots.children].forEach((d,k)=>d.setAttribute("aria-current",k===cur))};
+const play=()=>{clearInterval(timer);if(!reduce&&!paused)timer=setInterval(()=>{if(!hover&&!document.hidden&&!$("p-home").hidden)show(cur+1)},4500)};
+const pb=$("sPause");
+const syncPb=()=>{pb.setAttribute("aria-pressed",paused);pb.setAttribute("aria-label",paused?"تشغيل عرض الصور":"إيقاف عرض الصور");pb.innerHTML=paused?'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5l11 7-11 7z"/></svg>':'<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5v14M16 5v14"/></svg>'};
+if(reduce)pb.hidden=true;else{syncPb();pb.addEventListener("click",()=>{paused=!paused;syncPb();play()})}
+$("show").addEventListener("mouseenter",()=>{hover=true});$("show").addEventListener("mouseleave",()=>{hover=false});
+$("show").addEventListener("focusin",()=>{hover=true});$("show").addEventListener("focusout",()=>{hover=false});
+addEventListener("load",()=>setTimeout(()=>ld(imgs[1]),1200));
 dots.addEventListener("click",e=>{const d=e.target.closest("button");if(!d)return;show([...dots.children].indexOf(d));play()});
 let x0=null;
 $("slides").addEventListener("touchstart",e=>{x0=e.touches[0].clientX},{passive:true});
@@ -766,18 +785,18 @@ $("reg").addEventListener("submit",async e=>{
   if(locTxt&&!p&&!mapU){msg("لم أتعرف على موقع المحل. الصق رابط محلك من خرائط قوقل، أو إحداثيات مثل: 32.8872, 13.1913، أو استخدم زر «أنا في المحل الآن».","err");$("fLoc").focus();return}
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg("اكتب بريدًا إلكترونيًا صحيحًا، لنتواصل معك ونرسل لك الشعار.","err");return}
   if(!daysVal()){msg("اختر أيام العمل.","err");return}
-  if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر.","err");return}
+  if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.","err");return}
   const wants=$("fMail").checked;
-  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,days:daysVal(),note:v("fNote"),website:v("fWeb")};
+  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg")};
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
     const j=await r.json();
     if(!j||!j.ok)throw new Error(j&&j.error||"x");
     e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();
-    msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها.":" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
+    msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?(j.logo==="later"?" وسيصلك الشعار على بريدك خلال يوم، ويمكنك تحميله الآن من قسم «حمّل الشعار».":j.logo==="dup"?" وقد أرسلنا الشعار إلى بريدك اليوم من قبل.":" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها."):" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
   }catch(err){
-    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
+    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
   }finally{b.disabled=false;b.textContent="سجّلني في الدليل"}
 });
 
@@ -829,12 +848,12 @@ $("cform").addEventListener("submit",async e=>{
   if(t[3]&&v("cMap")){mapTxt=mapLink(v("cMap"));if(!mapTxt){cmsg("لم أتعرف على الرابط. الصق رابطًا من خرائط قوقل، أو إحداثيات مثل 32.8872, 13.1913","err");$("cMap").focus();return}}
   const b=$("cSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
-    const r=await fetch(API,{method:"POST",body:JSON.stringify({kind:"contact",type:t[0],name:v("cName"),reach:v("cReach"),shop:t[1]?v("cShop"):"",message:mapTxt?message+"\nالموقع على الخريطة: "+mapTxt:message,website:v("cWeb")})});
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({kind:"contact",type:t[0],name:v("cName"),reach:v("cReach"),shop:t[1]?v("cShop"):"",message:mapTxt?message+"\nالموقع على الخريطة: "+mapTxt:message,website:v("cWeb"),ft:ftOf("cform")})});
     const res=await r.json();if(!res||!res.ok)throw new Error(res&&res.error||"x");
     const hadReach=!!v("cReach");
     e.target.reset();document.querySelector('input[name="cType"]').checked=true;syncC();
     cmsg("وصلتنا رسالتك، جزاك الله خيرًا."+(hadReach?" سنتواصل معك إن احتجنا.":" وإن أردت أن نردّ عليك فاترك بريدك أو رقمك في رسالة قادمة."),"ok");
-  }catch(err){cmsg("تعذّر إرسال الرسالة الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err")}
+  }catch(err){cmsg(String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من الرسائل. أعد المحاولة غدًا إن شاء الله.":"تعذّر إرسال الرسالة الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err")}
   finally{b.disabled=false;b.textContent="أرسل الرسالة"}
 });
 

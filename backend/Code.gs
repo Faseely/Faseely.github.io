@@ -45,6 +45,7 @@ function doGet(e) {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('shops');
   if (hit) return json_(JSON.parse(hit));
+  try { dailyIfDue_(); } catch (err) {}
   const sh = sheet_();
   const rows = sh.getDataRange().getValues().slice(1);
   fillCoords_(sh, rows, 3);
@@ -64,6 +65,7 @@ function doPost(e) {
   let d;
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'invalid' }); }
   if (d.website) return json_({ ok: true }); // حقل فخ للبرامج الآلية
+  if (tooFast_(d)) return json_({ ok: true }); // نموذج عُبّئ أسرع من أي إنسان
   if (d.kind === 'contact') return handleContact_(d);
 
   const name = txt_(d.n, 120), email = txt_(d.email, 120);
@@ -83,18 +85,20 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
-  let rowNo;
+  let rowNo, sameEmail = false;
   try {
     const sh = sheet_();
     // منع التكرار: نفس البريد ونفس الاسم خلال آخر 24 ساعة
     const last = sh.getLastRow();
+    let recent = [];
     if (last > 1) {
       const start = Math.max(2, last - 199);
-      const recent = sh.getRange(start, 1, last - start + 1, 11).getValues();
-      const dup = recent.some(r => String(r[10]).toLowerCase() === email.toLowerCase() && String(r[2]) === name &&
-        (new Date() - new Date(r[0])) < 864e5);
-      if (dup) return json_({ ok: true, duplicate: true });
+      recent = sh.getRange(start, 1, last - start + 1, 11).getValues()
+        .filter(r => String(r[10]).toLowerCase() === email.toLowerCase() && (new Date() - new Date(r[0])) < 864e5);
+      if (recent.some(r => String(r[2]) === name)) return json_({ ok: true, duplicate: true });
     }
+    sameEmail = recent.length > 0;
+    if (!bump_('reg', LIMITS.regs)) return json_({ ok: false, error: 'busy' });
     sh.appendRow([new Date(), AUTO_APPROVE ? STATUS.approved : STATUS.pending, safe_(name), safe_(txt_(d.c, 40)),
       safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
       safe_(txt_(d.person, 80)), safe_(email), "'" + txt_(d.phone, 30), wants ? 'نعم' : 'لا', '',
@@ -104,11 +108,15 @@ function doPost(e) {
     lock.releaseLock();
   }
 
+  let logo = '';
   if (wants) {
-    try { sendLogo_(email, name); sheet_().getRange(rowNo, COL.sent).setValue('نعم'); }
-    catch (err) { sheet_().getRange(rowNo, COL.sent).setValue('تعذّر: ' + err.message); }
+    if (sameEmail) { logo = 'dup'; sheet_().getRange(rowNo, COL.sent).setValue('أُرسل لهذا البريد اليوم'); }
+    else if (canMail_('logo', LIMITS.logos)) {
+      try { sendLogo_(email, name); sheet_().getRange(rowNo, COL.sent).setValue('نعم'); logo = 'sent'; }
+      catch (err) { sheet_().getRange(rowNo, COL.sent).setValue('تعذّر: ' + err.message); logo = 'later'; }
+    } else { logo = 'later'; sheet_().getRange(rowNo, COL.sent).setValue('مؤجَّل'); }
   }
-  if (NOTIFY_OWNER) {
+  if (NOTIFY_OWNER && canMail_('owner', LIMITS.owner)) {
     try {
       MailApp.sendEmail({
         to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
@@ -120,7 +128,7 @@ function doPost(e) {
       });
     } catch (err) {}
   }
-  return json_({ ok: true });
+  return json_({ ok: true, logo: logo });
 }
 
 /** إرسال الشعار إلى المسجّل مع الملفات مرفقة. */
@@ -148,12 +156,15 @@ function resendPendingLogos() {
   const last = sh.getLastRow();
   if (last < 2) return;
   const rows = sh.getRange(2, 1, last - 1, HEAD.length).getValues();
-  rows.forEach((v, i) => {
-    if (v[12] === 'نعم' && v[13] !== 'نعم' && v[10]) {
-      try { sendLogo_(v[10], v[2]); sh.getRange(i + 2, COL.sent).setValue('نعم'); }
-      catch (err) { sh.getRange(i + 2, COL.sent).setValue('تعذّر: ' + err.message); }
-    }
-  });
+  const done = new Set(rows.filter(v => v[13] === 'نعم').map(v => String(v[10]).toLowerCase()));
+  for (let i = 0; i < rows.length; i++) {
+    const v = rows[i], em = String(v[10]).toLowerCase(), st = String(v[13]);
+    if (v[12] !== 'نعم' || !em || v[1] === STATUS.rejected || !(st === 'مؤجَّل' || /^تعذّر/.test(st))) continue;
+    if (done.has(em)) { sh.getRange(i + 2, COL.sent).setValue('أُرسل سابقًا لهذا البريد'); continue; }
+    if (!canMail_('logo', LIMITS.logos)) break;
+    try { sendLogo_(v[10], v[2]); sh.getRange(i + 2, COL.sent).setValue('نعم'); done.add(em); }
+    catch (err) { sh.getRange(i + 2, COL.sent).setValue('تعذّر: ' + err.message); }
+  }
 }
 
 // ===== ركن التواصل =====
@@ -186,11 +197,12 @@ function handleContact_(d) {
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
   try {
+    if (!bump_('contact', LIMITS.contacts)) return json_({ ok: false, error: 'busy' });
     contactSheet_().appendRow([new Date(), type, safe_(name), safe_(reach), safe_(shop), safe_(msg), 'جديد']);
   } finally {
     lock.releaseLock();
   }
-  if (NOTIFY_OWNER) {
+  if (NOTIFY_OWNER && canMail_('owner', LIMITS.owner)) {
     try {
       const mail = {
         to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
@@ -206,6 +218,65 @@ function handleContact_(d) {
     } catch (err) {}
   }
   return json_({ ok: true });
+}
+
+// ===== حدود الاستخدام (حماية من الإساءة) =====
+// حصة البريد في حساب قوقل المجاني 100 مستلم في اليوم، فنقسمها: الشعار 40، تنبيهاتك 15، والملخص اليومي، ونُبقي 10 احتياطًا.
+const LIMITS = { regs: 80, contacts: 80, logos: 40, owner: 15, reserve: 10, minFillMs: 1500 };
+function today_() { return Utilities.formatDate(new Date(), 'Africa/Tripoli', 'yyyy-MM-dd'); }
+/** عدّاد يومي: يزيد ويرجع true ما دام تحت الحد. */
+function bump_(key, max) {
+  const props = PropertiesService.getScriptProperties();
+  const k = 'n_' + key + '_' + today_();
+  const n = Number(props.getProperty(k) || 0);
+  if (n >= max) return false;
+  props.setProperty(k, String(n + 1));
+  return true;
+}
+/** هل نرسل بريدًا من هذا النوع الآن؟ */
+function canMail_(kind, max) {
+  try { if (MailApp.getRemainingDailyQuota() <= LIMITS.reserve) return false; } catch (err) {}
+  return bump_('mail_' + kind, max);
+}
+/** النموذج أُرسل بعد أقل من ثانية ونصف من بدء تعبئته: برنامج آلي لا إنسان. */
+function tooFast_(d) { return d.ft != null && !(Number(d.ft) >= LIMITS.minFillMs); }
+
+/** مهمة يومية بلا مشغّلات: تعمل مع أول طلب للدليل بعد السابعة صباحًا بتوقيت ليبيا. */
+function dailyIfDue_() {
+  const props = PropertiesService.getScriptProperties(), day = today_();
+  if (props.getProperty('daily') === day) return;
+  if (Number(Utilities.formatDate(new Date(), 'Africa/Tripoli', 'H')) < 7) return;
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(2000)) return;
+  try {
+    if (props.getProperty('daily') === day) return;
+    props.setProperty('daily', day);
+  } finally { lock.releaseLock(); }
+  try { resendPendingLogos(); } catch (err) {}
+  try { sendDigest_(); } catch (err) {}
+  try { cleanCounters_(); } catch (err) {}
+}
+/** ملخص يومي واحد بما ينتظر المراجعة، بدل أن تفوتك التنبيهات بعد نفاد حصتها. */
+function sendDigest_() {
+  const pend = sheet_().getDataRange().getValues().slice(1).filter(r => r[1] === STATUS.pending && r[2]);
+  const msgs = contactSheet_().getDataRange().getValues().slice(1).filter(r => r[6] === 'جديد');
+  if (!pend.length && !msgs.length) return;
+  if (!canMail_('digest', 2)) return;
+  const list = a => '<ul>' + a.slice(0, 25).map(x => '<li>' + esc_(x) + '</li>').join('') +
+    (a.length > 25 ? '<li>و' + (a.length - 25) + ' غيرها</li>' : '') + '</ul>';
+  let html = '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px;line-height:1.8">';
+  if (pend.length) html += '<p><b>تسجيلات تنتظر المراجعة: ' + pend.length + '</b></p>' + list(pend.map(r => r[2] + ' (' + r[4] + ')'));
+  if (msgs.length) html += '<p><b>رسائل جديدة: ' + msgs.length + '</b></p>' + list(msgs.map(r => r[1] + (r[4] ? ': ' + r[4] : '')));
+  html += '<p><a href="' + SpreadsheetApp.openById(SHEET_ID).getUrl() + '">فتح الجدول</a></p></div>';
+  MailApp.sendEmail({ to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
+    subject: 'ملخص اليوم — نفتح مع الفجر: ' + pend.length + ' تسجيل و' + msgs.length + ' رسالة', htmlBody: html });
+}
+function cleanCounters_() {
+  const props = PropertiesService.getScriptProperties(), keep = new Date(Date.now() - 3 * 864e5);
+  Object.keys(props.getProperties()).forEach(k => {
+    const m = k.match(/^n_.+_(\d{4}-\d{2}-\d{2})$/);
+    if (m && new Date(m[1]) < keep) props.deleteProperty(k);
+  });
 }
 
 // ===== أدوات مساعدة =====
