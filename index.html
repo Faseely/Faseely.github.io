@@ -323,6 +323,48 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 .fin .logo{width:72px;height:72px;color:#fff}
 .fin p{margin:0;max-width:44em}
 
+/* ===== الحسابات والتعليقات ===== */
+.acc{display:grid;gap:16px}
+.acard{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;display:grid;gap:12px;align-content:start}
+.acard h2{font-size:22px;line-height:1.4;margin:0}.acard h3{font-size:18px;line-height:1.4;margin:0}.acard p{margin:0}
+#meIn{display:grid;gap:16px}#meIn[hidden],#meOut[hidden]{display:none}
+.gsi{min-height:44px;display:flex;justify-content:flex-start}
+.perks{margin:0;padding:0;list-style:none;display:grid;gap:6px;font-size:15px}
+.perks li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--paper);border-radius:12px;padding:8px 12px}
+.perks b{color:var(--ok);white-space:nowrap;font-size:14px}
+.mehead{display:flex;gap:12px;align-items:center}
+.avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnink);font-weight:700;font-size:22px;flex:none}
+.badge{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;background:color-mix(in srgb,var(--gold) 32%,var(--card));color:var(--ink)}
+.pts{display:flex;align-items:baseline;gap:8px}.pts b{font-family:var(--serif);font-size:48px;font-weight:300;color:var(--indigo);line-height:1}
+.bar{height:10px;border-radius:999px;background:var(--paper);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--dawn));border-radius:inherit;transition:width .6s}
+.parts{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:15px}.parts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}.parts li>span:last-child{color:var(--mute);white-space:nowrap}.parts .pl{color:inherit;white-space:normal}
+.invite{display:flex;gap:8px;flex-wrap:wrap}.invite input{flex:1 1 180px;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--paper);color:inherit;font-size:14px}
+.accbtns{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
+.lnk.danger{color:var(--ld17)}
+.top{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:t}
+.top li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--paper);counter-increment:t}
+.top li::before{content:counter(t);font-weight:700;color:var(--mute);text-align:center}
+.top li:nth-child(-n+3)::before{color:var(--dawn)}
+.top li.m2{display:block;background:none;padding:0}.top li.m2::before{content:none}
+.top .tn{font-weight:500;overflow-wrap:anywhere}.top .tt{display:block;font-size:12px;color:var(--mute)}.top .tp{font-weight:700;color:var(--indigo)}
+.soc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
+.sbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:14px;font-weight:500;cursor:pointer;color:inherit}
+.sbtn[aria-pressed=true],.sbtn[aria-expanded=true]{background:var(--okbg);color:var(--ok);border-color:transparent}
+.sbtn span{opacity:.75;font-weight:400}
+.sbtn:disabled{opacity:.6}
+.soc .m2{font-size:13px;color:var(--mute)}
+.cbox{grid-column:1/-1;background:var(--paper);border-radius:16px;padding:14px;display:grid;gap:10px}
+.cbox[hidden]{display:none}
+.com{background:var(--card);border-radius:12px;padding:10px 12px}
+.com header{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:13px;color:var(--mute)}
+.com header b{color:var(--ink);font-size:14px}
+.com p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere;font-size:15px}
+.cform{display:grid;gap:8px}
+.cform textarea{min-height:84px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:inherit;font:inherit;font-size:16px;resize:vertical;width:100%}
+.cform .row2{display:flex;justify-content:space-between;align-items:center;gap:10px}
+.accnote{margin:0;font-size:14px;padding:12px 14px;border-radius:12px;background:var(--paper)}
+.toast{position:fixed;inset-inline:16px;bottom:24px;margin-inline:auto;max-width:440px;background:var(--ink);color:var(--bg);padding:12px 16px;border-radius:14px;font-size:15px;z-index:60;box-shadow:0 10px 30px -10px #0008;opacity:0;transform:translateY(10px);transition:opacity .25s,transform .25s;pointer-events:none}
+.toast.on{opacity:1;transform:none}
 @media(max-width:900px){
  .hgrid{grid-template-columns:1fr;grid-template-areas:"t" "f" "b";row-gap:22px}
  .signs{grid-template-columns:1fr 1fr}.signtxt{grid-column:1/-1}
@@ -331,8 +373,9 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 }
 @media(max-width:700px){
  .nav{display:none}
- .tabbar{display:grid;grid-template-columns:repeat(4,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+ .tabbar{display:grid;grid-template-columns:repeat(5,1fr);position:fixed;left:0;right:0;bottom:0;z-index:40;background:var(--bg);background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(10px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
  .tabbar.four{grid-template-columns:repeat(4,1fr)}
+ .toast{bottom:calc(76px + env(safe-area-inset-bottom))}
  .tabbar a{display:grid;justify-items:center;gap:2px;padding:8px 4px;text-decoration:none;font-size:12px;font-weight:500;color:var(--mute);min-height:58px}
  .tabbar a svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
  .tabbar a[aria-current=page]{color:var(--indigo)}
@@ -361,6 +404,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <a href="#home" data-r="home">الفكرة</a>
       <a href="#find" data-r="find">ابحث عن محل</a>
       <a href="#contact" data-r="contact">تواصل معنا</a>
+      <a href="#me" data-r="me">حسابي</a>
       <a href="#join" data-r="join" class="cta">أضف محلًا</a>
     </nav>
   </div>
@@ -577,6 +621,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       </div>
       <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="fWeb" tabindex="-1" autocomplete="off"></label>
       <div class="ts" id="tsReg"></div>
+      <p class="accnote" id="accNote"></p>
       <button class="btn big" type="submit" id="fSubmit">أضف المحل إلى الدليل</button>
       <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما بيانات التواصل فتبقى لدى فريق الحملة ولا تُنشر، ولا يُذكر اسمك ضمن المساهمين إلا إن وافقت. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
@@ -630,10 +675,58 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <p>ننشر في الدليل بيانات المحل فقط: اسمه ونشاطه ومدينته ومنطقته وموقعه على الخريطة وموعد فتحه وأيام عمله.</p>
         <p>اسم المسؤول وبريده وهاتفه، ورسائل هذه الصفحة، تُحفظ في جدول خاص على خدمات قوقل لا يطّلع عليه إلا فريق الحملة. نستخدمها للتواصل معك بشأن الحملة ولإرسال الشعار، ولا نبيعها ولا نشاركها مع أحد.</p>
         <p>حين تضغط «استخدم موقعي» يُحسب موقعك على جهازك فقط لترتيب المحلات، ولا يُرسل إلينا. ولا نستخدم أدوات تتبّع ولا إعلانات.</p>
+        <p>إن أنشأت حسابًا بقوقل نحفظ اسمك الظاهر وبريدك ومعرّف حسابك في قوقل، ومساهماتك وتعليقاتك ونقاطك. لا نرى كلمة مرورك أبدًا. يظهر للناس اسمك الظاهر مع تعليقاتك، واسمك ونقاطك في قائمة المساهمين ما لم تُخفها من إعدادات حسابك. ويمكنك حذف حسابك وتعليقاتك في أي وقت من صفحة «حسابي».</p>
         <p>لتعديل بياناتك أو حذفها اختر «تعديل أو حذف بيانات محلي» في النموذج أعلاه.</p>
       </details>
       <details><summary>هل يمكنني استخدام الشعار أو تطوير الفكرة؟</summary><p>نعم، الفكرة والشعار متاحان لكل من أراد أن يحملهما وينشرهما ويطوّرهما.</p></details>
       <button class="btn ghost" type="button" data-share-campaign style="justify-self:start">شارك الحملة مع غيرك</button>
+    </aside>
+  </div>
+</section>
+<section class="page" id="p-me" hidden>
+  <div class="phead"><div class="wrap">
+    <h1>حسابي</h1>
+    <p>كل مساهمة منك في الدليل تُحسب لك: أضف محلًا، أو أكّد أن محلًا يفتح فعلًا بعد الفجر، أو اكتب تعليقًا ينفع غيرك.</p>
+  </div></div>
+  <div class="wrap band jgrid" style="padding-top:36px">
+    <div class="acc">
+      <div class="msg" id="amsg" role="status" tabindex="-1"></div>
+      <div class="acard" id="meOut">
+        <h2>أنشئ حسابك بضغطة واحدة</h2>
+        <p>ادخل بحساب قوقل الذي على هاتفك، فلا تحتاج كلمة مرور جديدة.</p>
+        <div class="gsi" id="gsiBtn"></div>
+        <div class="notice" id="iab" hidden></div>
+        <ul class="perks" id="perks"></ul>
+        <p class="hint">إضافة المحلات متاحة للجميع بلا حساب. لا نرى كلمة مرورك، ونأخذ من قوقل اسمك وبريدك فقط. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
+      </div>
+      <div id="meIn" hidden>
+        <div class="acard">
+          <div class="mehead"><span class="avatar" id="meAv" aria-hidden="true"></span><div><h2 id="meName"></h2><span class="badge" id="meTitle"></span></div></div>
+          <div class="pts"><b id="meP">0</b><span id="mePw">نقطة</span></div>
+          <div class="bar" aria-hidden="true"><i id="meBar"></i></div>
+          <p class="hint" id="meNext"></p>
+          <ul class="parts" id="meParts"></ul>
+        </div>
+        <div class="acard">
+          <h3>ادعُ أصحابك</h3>
+          <p id="inviteTxt"></p>
+          <div class="invite"><input id="meLink" readonly dir="ltr" aria-label="رابط دعوتك"><button class="btn sm" type="button" id="meCopy">نسخ</button><button class="btn sm ghost" type="button" id="meShare">مشاركة</button></div>
+        </div>
+        <form class="acard reg" id="meForm" novalidate>
+          <h3>إعدادات الحساب</h3>
+          <label>الاسم الذي يظهر للناس<input id="meNameIn" maxlength="30" autocomplete="nickname"></label>
+          <label class="check"><input type="checkbox" id="meShow">أظهر اسمي ونقاطي في قائمة المساهمين.</label>
+          <button class="btn" type="submit">احفظ</button>
+          <p class="hint" id="meEmail"></p>
+          <div class="accbtns"><button class="btn ghost sm" type="button" id="meOutBtn">تسجيل الخروج</button><button class="lnk danger" type="button" id="meDel">حذف حسابي</button></div>
+        </form>
+      </div>
+    </div>
+    <aside class="acard">
+      <h2>قائمة المساهمين</h2>
+      <ol class="top" id="topList"><li class="m2">جارٍ التحميل…</li></ol>
+      <p class="hint" id="topNote"></p>
+      <p class="hint">الألقاب: «مساهم» من أول نقطة، و«ناشر الخير» من 30 نقطة، و«سفير الفجر» من 100 نقطة.</p>
     </aside>
   </div>
 </section>
@@ -644,6 +737,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
   <a href="#find" data-r="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث</a>
   <a href="#join" data-r="join"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>أضف</a>
   <a href="#contact" data-r="contact"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>تواصل</a>
+  <a href="#me" data-r="me"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c1-4.5 4.5-7 8-7s7 2.5 8 7"/></svg>حسابي</a>
 </nav>
 
 <footer>
@@ -680,9 +774,12 @@ const KIT=[
 
 let shops=store.get("fajrShops2",[]),loaded=false,loadErr=false,lastList=[];
 let me=store.get("fajrMe",null),pref=store.get("fajrPref",{city:"",area:""}),cat="الكل";
+/* الحساب: مفتاح الجلسة وبيانات صاحبه، وإحصاءات المحلات وتعليقاتها */
+const GCID="526809233707-n2grp1r8lovqul9eci8cul4cm7nopbtr.apps.googleusercontent.com";
+let acct=store.get("mfAcct",null),stats={},social={},openBox="",confirmed={};
 
 /* ---------- routing ---------- */
-const PAGES=["home","find","join","contact"];
+const PAGES=["home","find","join","contact","me"];
 const TS_KEY=/(^|\.)maalfajr\.ly$/.test(location.hostname)?"0x4AAAAAAGdwEQNqjTKBA96Y":"1x00000000000000000000AA";
 const TSW={};let tsLoading=false;
 const tsRender=()=>{if(!window.turnstile)return;for(const id of ["tsReg","tsC"]){const el=$(id);if(el&&TSW[id]==null&&!el.closest(".page[hidden]"))TSW[id]=turnstile.render(el,{sitekey:TS_KEY,language:"ar",theme:"auto",size:"flexible",action:id==="tsReg"?"register":"contact"})}};
@@ -698,6 +795,9 @@ const route=()=>{
   window.scrollTo(0,0);
   if(priv){const d=$("privacy");d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)}
   if(h==="join"||h==="contact")tsLoad();
+  if(h==="me"){renderAcct();loadTop();if(acct)refreshMe()}
+  if(h==="join")renderAccNote();
+  if(h==="find"&&Date.now()-statsAt>12e4)loadStats();
   let closed=false;try{closed=sessionStorage.getItem("anncX")==="1"}catch(e){}
   $("annc").hidden=closed||h==="find";
 };
@@ -753,7 +853,7 @@ const MAPURL=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google
 const gmap=x=>{const u=(String(x||"").match(/https?:\/\/[^\s<>"']+/i)||[""])[0].replace(/^http:/i,"https:");return MAPURL.test(u)?u.slice(0,300):""};
 const clean=d=>{
   if(!d||typeof d!=="object")return null;
-  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":d.src==="o"?"o":"",m:MAPURL.test(String(d.m||""))?String(d.m).slice(0,300):""};
+  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":d.src==="o"?"o":"",m:MAPURL.test(String(d.m||""))?String(d.m).slice(0,300):"",id:/^s[a-z0-9]{6}$/.test(d.id)?d.id:""};
   const lat=Number(d.lat),lng=Number(d.lng);
   if(d.lat!==""&&d.lat!=null&&isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){const flip=(lat<18||lat>34)&&lng>=18&&lng<=34&&lat>=8&&lat<=26;s.lat=flip?lng:lat;s.lng=flip?lat:lng}
   return s.n?s:null;
@@ -786,9 +886,12 @@ const renderFind=()=>{
         ${s.t?`<p class="t">${esc(tLabel(s.t))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
         ${s.days?`<p class="m2">أيام العمل: <b>${esc(s.days)}</b></p>`:'<p class="m2 unk">أيام العمل: لم تُذكر بعد</p>'}
         ${s.note?`<p class="m2">${esc(s.note)}</p>`:""}
-        <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p></div>
+        <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p>
+        ${s.id&&API?socBar(s):""}</div>
+      ${s.id&&API?`<div class="cbox" id="cb-${s.id}"${openBox===s.id?"":" hidden"}></div>`:""}
       <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a>${dir?`<a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:""}`:'<span class="m2 unk">الموقع على الخريطة: لم يُحدَّد بعد</span>'}</div>
     </article>`}).join(""):`<div class="empty"><p>${shops.length?(todayOnly?"لا توجد محلات تفتح اليوم في هذا البحث.":"لا توجد نتائج في هذا البحث."):"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أضفه بنفسك في دقيقة، أو أرسل لصاحبه رابط الموقع.</p><a class="btn" href="#join">أضف محلًا</a></div>`;
+  if(openBox&&$("cb-"+openBox))drawBox(openBox);
 };
 const load=async()=>{
   if(!API){loaded=true;renderFind();return}
@@ -799,7 +902,7 @@ const load=async()=>{
     try{j=await get("shops.json?t="+Math.floor(Date.now()/12e4))}catch(_){j=await get(API+"?action=list")}
     shops=j.shops.map(clean).filter(Boolean);store.set("fajrShops2",shops);loaded=true;renderJoined();
   }catch(e){loadErr=true}
-  renderFind();
+  renderFind();loadStats();
 };
 const setMe=(p,label,keepPref)=>{me=p;store.set("fajrMe",p);if(!keepPref){pref={city:"",area:""};store.set("fajrPref",pref);$("lCity").value="";$("lArea").innerHTML="";$("lArea").disabled=true}const m=$("locMsg");m.className="locmsg ok";m.textContent=`موقعك: ${label}. المحلات مرتبة من الأقرب إليك.`;$("sort").value="near";renderFind()};
 $("useGeo").addEventListener("click",()=>{const m=$("locMsg");m.className="locmsg";m.textContent="جارٍ تحديد موقعك…";geo(p=>setMe(p,"موقعك الحالي"),()=>{m.textContent="تعذّر تحديد موقعك. اسمح للمتصفح بالوصول إلى الموقع، أو اختر مدينتك ومنطقتك من القائمتين، أو الصق إحداثياتك من خرائط قوقل."})});
@@ -857,6 +960,7 @@ const syncRole=()=>{const r=roleVal();$("fAfterRole").hidden=!r;if(!r)return;con
   $("personLbl").textContent=own?"اسم المسؤول (اختياري)":"اسمك";
   $("contactLbl").textContent=own?"بيانات التواصل مع المحل":"بياناتك";
   $("contactHint").textContent=own?"يكفي رقم الهاتف، والبريد اختياري: إن كتبته أرسلنا لك الشعار عليه، وإلا فحمّله من قسم «حمّل الشعار». لا يُنشر أي منهما.":"يكفي الهاتف أو البريد. لا يُنشر أي منهما، ونستخدمه للتواصل معك وشكرك على مساهمتك.";
+  if(acct){if(!$("fPerson").value)$("fPerson").value=acct.me.name;if(!$("fEmail").value)$("fEmail").value=acct.me.email}
   $("pledgeTxt").textContent=PLEDGE[r];syncMail()};
 document.querySelectorAll('input[name="fRole"]').forEach(x=>x.addEventListener("change",syncRole));
 /* البريد اختياري: خيار إرسال الشعار يظهر فقط بعد كتابة بريد صحيح، فلا يضطر أحد لاختلاق بريد */
@@ -892,7 +996,7 @@ $("reg").addEventListener("submit",async e=>{
   const credit=$("fCredit").checked;
   if(credit&&!v("fPerson")){msg("اكتب اسمك لنذكره ضمن المساهمين.","err");$("fPerson").focus();return}
   if(!$("fPledge").checked){msg(role==="owner"?"يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.":"يُرجى تأكيد التعهد بصحة المعلومات.","err");return}
-  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,role,credit,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg")};
+  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,role,credit,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg"),tok:acct?acct.tok:""};
   data.ts=tsToken("tsReg");if(!data.ts){tsLoad();msg("لحظة واحدة: نتحقق أنك لست برنامجًا آليًا. انتظر حتى تظهر علامة النجاح في المربع فوق الزر، ثم اضغط مرة أخرى.","err");return}
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
@@ -900,8 +1004,9 @@ $("reg").addEventListener("submit",async e=>{
     const j=await r.json();
     if(!j||!j.ok)throw new Error(j&&j.error||"x");
     e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();syncRole();
-    if(role==="visitor"){msg(`جزاك الله خيرًا! وصلنا اقتراحك «${name}»، وسيظهر في الدليل بعد مراجعته، ولك أجر الدلالة على الخير إن شاء الله.`+(credit?" وسنذكر اسمك ضمن المساهمين.":""),"ok");return}
-    msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?(j.logo==="later"?" وسيصلك الشعار على بريدك خلال يوم، ويمكنك تحميله الآن من قسم «حمّل الشعار».":j.logo==="dup"?" وقد أرسلنا الشعار إلى بريدك اليوم من قبل.":" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها."):" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
+    const ptsMsg=j.mine?` وتُضاف لك ${ptsWord(PTS.shop)} في حسابك حين يُعتمد.`:"";if(j.mine)refreshMe();
+    if(role==="visitor"){msg(`جزاك الله خيرًا! وصلنا اقتراحك «${name}»، وسيظهر في الدليل بعد مراجعته، ولك أجر الدلالة على الخير إن شاء الله.`+(credit?" وسنذكر اسمك ضمن المساهمين.":"")+ptsMsg,"ok");return}
+    msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?(j.logo==="later"?" وسيصلك الشعار على بريدك خلال يوم، ويمكنك تحميله الآن من قسم «حمّل الشعار».":j.logo==="dup"?" وقد أرسلنا الشعار إلى بريدك اليوم من قبل.":" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها."):" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك.")+ptsMsg,"ok");
   }catch(err){
     msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="email"?"البريد الذي كتبته لا يبدو حقيقيًا أو لا يستقبل رسائل. صحّحه، أو امسحه واكتفِ برقم هاتفك؛ البريد اختياري.":String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
   }finally{b.disabled=false;b.textContent="أضف المحل إلى الدليل";tsReset("tsReg")}
@@ -964,7 +1069,124 @@ $("cform").addEventListener("submit",async e=>{
   finally{b.disabled=false;b.textContent="أرسل الرسالة";tsReset("tsC")}
 });
 
-drawChips();
+/* ---------- accounts ---------- */
+const GOK=/\.apps\.googleusercontent\.com$/.test(GCID)&&!!API;
+const PTS={shop:10,confirm:2,comment:1,invite:5};
+const TITLES=[[0,"عضو جديد"],[1,"مساهم"],[30,"ناشر الخير"],[100,"سفير الفجر"]];
+const ptsWord=n=>n===1?"نقطة واحدة":n===2?"نقطتان":n>=3&&n<=10?n+" نقاط":n+" نقطة";
+const sget=k=>{try{return sessionStorage.getItem(k)}catch(e){return null}},sset=(k,v)=>{try{v==null?sessionStorage.removeItem(k):sessionStorage.setItem(k,v)}catch(e){}};
+const lget=k=>{try{return localStorage.getItem(k)}catch(e){return null}},ldel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+(()=>{const m=location.search.match(/[?&]r=([A-Za-z0-9]{4,8})/);if(m){try{localStorage.setItem("mfRef",m[1].toUpperCase())}catch(e){}try{history.replaceState(null,"",location.pathname+location.hash)}catch(e){}}})();
+const toast=t=>{let el=$("toast");if(!el){el=document.createElement("div");el.id="toast";el.className="toast";el.setAttribute("role","status");el.setAttribute("aria-live","polite");document.body.appendChild(el)}el.textContent=t;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),3800)};
+const amsg=(t,kind)=>{const m=$("amsg");m.className="msg on "+kind;m.textContent=t};
+const apiPost=async d=>{const r=await fetch(API,{method:"POST",body:JSON.stringify(d)});const j=await r.json();if(!j||!j.ok)throw new Error(j&&j.error||"x");return j};
+const authed=async d=>{if(!acct)throw new Error("auth");try{return await apiPost({...d,tok:acct.tok})}catch(e){if(e.message==="auth")signOut(true);throw e}};
+const saveAcct=()=>store.set("mfAcct",acct);
+/* تأكيدات صاحب الحساب على هذا الجهاز، لإظهار «أكّدتَ» على أزرارها أسبوعًا */
+const loadConf=()=>{confirmed=acct?store.get("mfConf_"+acct.me.id,{}):{};for(const k in confirmed)if(Date.now()-confirmed[k]>6048e5)delete confirmed[k]};
+const setAcct=(tok,m)=>{topAt=0;acct={tok,me:m,at:Date.now()};saveAcct();loadConf();openBox="";renderAcct();renderAccNote();renderFind()};
+const signOut=quiet=>{acct=null;ldel("mfAcct");openBox="";try{window.google&&google.accounts.id.disableAutoSelect()}catch(e){}loadConf();renderAcct();renderAccNote();renderFind();if(!quiet)toast("خرجت من حسابك.")};
+const refreshMe=async()=>{if(!acct||!API)return;const tok=acct.tok;try{const j=await authed({kind:"me"});if(!acct||acct.tok!==tok)return;acct.me=j.me;acct.at=Date.now();saveAcct();renderAcct();renderAccNote()}catch(e){}};
+const bumpLocal=(n,k)=>{topAt=0;if(!acct)return;acct.me.p+=n;acct.me.parts[k]=(acct.me.parts[k]||0)+1;saveAcct()};
+/* زر الدخول بقوقل: يُحمَّل عند الحاجة فقط */
+const IAB=/FBAN|FBAV|FB_IAB|FBIOS|Instagram|Line\/|Snapchat|TikTok|musical_ly|; wv\)/i.test(navigator.userAgent);
+let gsiP=null;
+const loadGsi=()=>gsiP||(gsiP=new Promise((ok,no)=>{const s=document.createElement("script");s.src="https://accounts.google.com/gsi/client?hl=ar";s.async=true;s.onload=()=>{try{google.accounts.id.initialize({client_id:GCID,callback:onCred,ux_mode:"popup",auto_select:false,itp_support:true,use_fedcm_for_button:true});ok()}catch(e){no(e)}};s.onerror=()=>{gsiP=null;no()};document.head.appendChild(s)}));
+const drawGsi=()=>{
+  const el=$("gsiBtn");
+  if(!GOK){el.innerHTML='<p class="m2">الدخول بالحسابات يُفتح قريبًا بإذن الله.</p>';return}
+  if(IAB){const i=$("iab"),and=/Android/i.test(navigator.userAgent);i.hidden=false;i.innerHTML=`<p>يبدو أنك فتحت الموقع من داخل تطبيق مثل فيسبوك، وقوقل لا يسمح بالدخول من هناك. ${and?`<a class="lnk" href="intent://${location.host}/#me#Intent;scheme=https;package=com.android.chrome;end">افتح الموقع في كروم</a>`:"اضغط زر ⋯ أو زر المشاركة، ثم اختر «فتح في Safari»"}، وادخل من صفحة «حسابي».</p>`}
+  loadGsi().then(()=>{el.innerHTML="";google.accounts.id.renderButton(el,{theme:"filled_blue",size:"large",shape:"pill",text:"continue_with",locale:"ar",width:Math.max(220,Math.min(320,el.clientWidth||300))})}).catch(()=>{el.innerHTML='<p class="m2">تعذّر تحميل زر الدخول. تحقق من الاتصال ثم أعد فتح الصفحة.</p>'});
+};
+const onCred=async r=>{
+  amsg("جارٍ الدخول…","");
+  try{
+    const j=await apiPost({kind:"login",cred:r.credential,ref:lget("mfRef")||""});
+    ldel("mfRef");setAcct(j.tok,j.me);
+    amsg(j.isNew?`أهلًا ${j.me.name}! أُنشئ حسابك، وتبدأ نقاطك مع أول مساهمة.`:`أهلًا بعودتك يا ${j.me.name}.`,"ok");
+    const back=sget("mfBack");if(back){sset("mfBack",null);location.hash=back}
+  }catch(e){amsg(e.message==="blocked"?"هذا الحساب موقوف. تواصل معنا إن كان ذلك خطأ.":e.message==="busy"?"ضغط كبير على الدخول اليوم. حاول بعد قليل.":"تعذّر الدخول الآن. حاول مرة أخرى.","err")}
+};
+const renderAcct=()=>{
+  $("meOut").hidden=!!acct;$("meIn").hidden=!acct;
+  if(!acct){$("perks").innerHTML=[["إضافة محل يُعتمد في الدليل",PTS.shop],["تأكيد أن محلًا يفتح فعلًا بعد الفجر",PTS.confirm],["تعليق على محل",PTS.comment],["دعوة صديق ينشئ حسابًا ويساهم",PTS.invite]].map(x=>`<li>${x[0]}<b>${ptsWord(x[1])}</b></li>`).join("");if(!$("p-me").hidden)drawGsi();return}
+  const m=acct.me,p=m.p||0,i=TITLES.reduce((k,t,j)=>p>=t[0]?j:k,0),cur=TITLES[i],nx=TITLES[i+1];
+  $("meAv").textContent=(String(m.name||"؟").trim()[0]||"؟");$("meName").textContent=m.name;$("meTitle").textContent=cur[1];
+  $("meP").textContent=p;$("mePw").textContent=p>=3&&p<=10?"نقاط":"نقطة";
+  $("meBar").style.width=(nx?Math.round(100*(p-cur[0])/(nx[0]-cur[0])):100)+"%";
+  $("meNext").textContent=nx?`بقي لك ${ptsWord(nx[0]-p)} لتصل إلى لقب «${nx[1]}».`:"وصلت إلى أعلى لقب. جزاك الله خيرًا على ما قدّمت!";
+  const P=m.parts||{};
+  $("meParts").innerHTML=[["محلات أضفتها واعتُمدت",P.shops,PTS.shop],["تأكيدات أن محلًا يفتح",P.confirms,PTS.confirm],["تعليقات منشورة",P.comments,PTS.comment],["أصدقاء دعوتهم وساهموا",P.invites,PTS.invite]].map(x=>`<li><span class="pl">${x[0]}: <b>${x[1]||0}</b></span><span dir="ltr">${x[1]?"+"+x[1]*x[2]:""}</span></li>`).join("")+(P.pending?`<li><span class="pl">محلات أضفتها تنتظر المراجعة: <b>${P.pending}</b></span><span>تُحسب بعد اعتمادها</span></li>`:"");
+  $("inviteTxt").textContent=`لك ${ptsWord(PTS.invite)} عن كل صديق ينشئ حسابًا من رابطك ويساهم في الدليل.`;
+  $("meLink").value=location.origin+"/?r="+m.code;
+  if(document.activeElement!==$("meNameIn"))$("meNameIn").value=m.name;$("meShow").checked=m.listed!==false;
+  $("meEmail").textContent="داخل بحساب قوقل: "+m.email;
+};
+const renderAccNote=()=>{const n=$("accNote");if(!GOK){n.hidden=true;return}n.hidden=false;n.innerHTML=acct?`ستُنسب هذه الإضافة إلى حسابك (${esc(acct.me.name)})، وتُضاف لك ${ptsWord(PTS.shop)} حين تُعتمد.`:`لديك حساب؟ <a class="lnk" href="#me" data-back="join">ادخل بحساب قوقل</a> لتُحسب لك نقاط هذه الإضافة. الحساب اختياري.`};
+let topAt=0;
+const loadTop=async()=>{
+  if(!API){$("topList").innerHTML='<li class="m2">تظهر القائمة بعد فتح الحسابات.</li>';return}
+  if(Date.now()-topAt<6e4)return;topAt=Date.now();
+  try{const r=await fetch(API+"?action=top");const j=await r.json();const L=(j&&j.top)||[];
+    $("topList").innerHTML=L.length?L.map(x=>`<li><span><span class="tn">${esc(x.n)}</span><span class="tt">${esc(x.t)}</span></span><span class="tp">${x.p}</span></li>`).join(""):'<li class="m2">لم يجمع أحد نقاطًا بعد. كن أول المساهمين!</li>';
+    $("topNote").textContent=j.total>L.length?`ومعهم ${j.total-L.length} من المساهمين الآخرين.`:"";
+  }catch(e){topAt=0;$("topList").innerHTML='<li class="m2">تعذّر تحميل القائمة الآن.</li>'}
+};
+$("meForm").addEventListener("submit",async e=>{e.preventDefault();const name=$("meNameIn").value.trim();if(name.length<2){amsg("اكتب اسمًا من حرفين على الأقل.","err");return}
+  try{const j=await authed({kind:"profile",name,listed:$("meShow").checked});acct.me=j.me;saveAcct();renderAcct();toast("حُفظت إعداداتك.");topAt=0;loadTop()}
+  catch(err){amsg(err.message==="name"?"اكتب اسمًا من حرفين على الأقل، بلا روابط.":"تعذّر الحفظ الآن. حاول بعد قليل.","err")}});
+$("meOutBtn").addEventListener("click",()=>signOut());
+$("meDel").addEventListener("click",async e=>{const b=e.currentTarget;
+  if(!b.dataset.sure){b.dataset.sure="1";b.textContent="اضغط مرة أخرى للتأكيد: يُحذف حسابك وتعليقاتك نهائيًا";setTimeout(()=>{delete b.dataset.sure;b.textContent="حذف حسابي"},6000);return}
+  try{await authed({kind:"delete"});delete b.dataset.sure;b.textContent="حذف حسابي";signOut(true);amsg("حُذف حسابك وتعليقاتك. نشكر لك ما قدّمت.","ok");topAt=0;loadTop()}catch(err){amsg("تعذّر الحذف الآن. حاول بعد قليل.","err")}});
+$("meCopy").addEventListener("click",async()=>{const v=$("meLink").value;try{await navigator.clipboard.writeText(v)}catch(e){$("meLink").select();try{document.execCommand("copy")}catch(_){}}toast("نُسخ رابط دعوتك.")});
+$("meShare").addEventListener("click",()=>share("انضم معي إلى «نفتح مع الفجر»: دليل المحلات التي تفتح بعد صلاة الفجر. أضف محلًا تعرفه، أو أكّد أن محلًا يفتح فعلًا 🌅",$("meLink").value));
+document.addEventListener("click",e=>{const b=e.target.closest("[data-back]");if(b)sset("mfBack",b.dataset.back)});
+
+/* ---------- confirmations & comments ---------- */
+let statsAt=0;
+const loadStats=async()=>{if(!API)return;statsAt=Date.now();try{const r=await fetch(API+"?action=stats");const j=await r.json();if(j&&j.ok){stats=j.s||{};renderFind()}}catch(e){statsAt=0}};
+const ago=iso=>{const d=new Date(iso);if(isNaN(d))return"";const n=Math.floor((Date.now()-d)/864e5);return n<=0?"اليوم":n===1?"أمس":n===2?"قبل يومين":n<=10?`قبل ${n} أيام`:n<30?`قبل ${n} يومًا`:d.toLocaleDateString("ar-LY",{day:"numeric",month:"long"})};
+const socBar=s=>{const st=stats[s.id]||[0,0,""],mine=!!confirmed[s.id];
+  return `<div class="soc" data-soc="${s.id}"><button type="button" class="sbtn" data-confirm="${s.id}" aria-pressed="${mine}" title="زرته بعد الفجر ووجدته مفتوحًا">✓ ${mine?"أكّدتَ أنه يفتح":"وجدته مفتوحًا"}${st[1]?` <span>(${st[1]})</span>`:""}</button><button type="button" class="sbtn" data-com="${s.id}" aria-expanded="${openBox===s.id}">💬 التعليقات${st[0]?` <span>(${st[0]})</span>`:""}</button>${st[2]?`<span class="m2">آخر تأكيد: ${ago(st[2])}</span>`:""}</div>`};
+const shopById=id=>shops.find(s=>s.id===id);
+const updSoc=id=>{const el=document.querySelector(`[data-soc="${id}"]`),s=shopById(id);if(el&&s)el.outerHTML=socBar(s)};
+const loginLine=what=>`<p class="m2">${what} <a class="lnk" href="#me" data-back="find">ادخل بحساب قوقل</a> بضغطة واحدة، وتُحسب لك نقاط كل مساهمة.</p>`;
+const drawBox=id=>{const box=$("cb-"+id);if(!box)return;const S=social[id],mine=acct&&acct.me.id;
+  box.innerHTML=(box.dataset.need?loginLine("لتأكيد أن المحل يفتح بعد الفجر:"):"")+(S?(S.c.length?S.c.map(c=>`<article class="com"><header><b>${esc(c.n)}</b><span>${ago(c.d)}${c.u===mine?" · تعليقك":acct?` · <button type="button" class="lnk" data-rep="${esc(c.id)}">إبلاغ</button>`:""}</span></header><p>${esc(c.x)}</p></article>`).join(""):'<p class="m2">لا تعليقات بعد. كن أول من يكتب عن هذا المحل.</p>'):'<p class="m2">جارٍ تحميل التعليقات…</p>')+
+  (acct?`<form class="cform" data-cform="${id}"><textarea maxlength="500" placeholder="اكتب تجربتك: متى وجدته مفتوحًا؟ وما الذي يميّزه؟" aria-label="تعليقك"></textarea><div class="row2"><span class="m2">يظهر باسم «${esc(acct.me.name)}». بلا روابط، وبأدب.</span><button class="btn sm" type="submit">انشر</button></div></form>`:box.dataset.need?"":loginLine("لتكتب تعليقًا أو تبلّغ عن تعليق:"))};
+const openBoxFor=async(id,need)=>{
+  const box=$("cb-"+id);if(!box)return;
+  if(openBox&&openBox!==id){const o=$("cb-"+openBox);if(o){o.hidden=true;delete o.dataset.need}const ob=document.querySelector(`[data-com="${openBox}"]`);if(ob)ob.setAttribute("aria-expanded","false")}
+  if(need)box.dataset.need="1";else delete box.dataset.need;
+  openBox=id;box.hidden=false;const b=document.querySelector(`[data-com="${id}"]`);if(b)b.setAttribute("aria-expanded","true");
+  drawBox(id);
+  try{const r=await fetch(API+"?action=social&shop="+id);const j=await r.json();if(j&&j.ok){social[id]=j;stats[id]=j.s;if(openBox===id)drawBox(id);updSoc(id)}}catch(e){if(!social[id])box.innerHTML='<p class="m2">تعذّر تحميل التعليقات الآن.</p>'}
+};
+$("list").addEventListener("click",async e=>{
+  const cf=e.target.closest("[data-confirm]"),cm=e.target.closest("[data-com]"),rp=e.target.closest("[data-rep]");
+  if(cm){const id=cm.dataset.com,box=$("cb-"+id);if(openBox===id&&box&&!box.hidden&&!box.dataset.need){box.hidden=true;openBox="";cm.setAttribute("aria-expanded","false")}else openBoxFor(id,false);return}
+  if(cf){const id=cf.dataset.confirm;
+    if(!acct){openBoxFor(id,true);return}
+    cf.disabled=true;
+    try{const j=await authed({kind:"confirm",shop:id});stats[id]=j.s;confirmed[id]=Date.now();store.set("mfConf_"+acct.me.id,confirmed);if(!j.already)bumpLocal(PTS.confirm,"confirms");updSoc(id);
+      toast(j.already?"أكّدته هذا الأسبوع من قبل. جزاك الله خيرًا.":`جزاك الله خيرًا! أُضيفت لك ${ptsWord(PTS.confirm)}.`)}
+    catch(err){cf.disabled=false;toast(err.message==="busy"?"وصلت إلى حد التأكيدات اليوم. عُد غدًا إن شاء الله.":err.message==="auth"?"انتهت جلستك. ادخل مرة أخرى من «حسابي».":"تعذّر التأكيد الآن. حاول بعد قليل.")}
+    return}
+  if(rp){rp.disabled=true;const cid=rp.dataset.rep;
+    try{const j=await authed({kind:"report",id:cid});if(j.hidden&&social[openBox]){social[openBox].c=social[openBox].c.filter(c=>c.id!==cid);drawBox(openBox)}toast(j.already?"أبلغت عن هذا التعليق من قبل.":"وصلنا بلاغك، جزاك الله خيرًا. سنراجع التعليق.")}
+    catch(err){rp.disabled=false;toast(err.message==="own"?"هذا تعليقك.":"تعذّر الإبلاغ الآن. حاول بعد قليل.")}}
+});
+$("list").addEventListener("submit",async e=>{const f=e.target.closest("[data-cform]");if(!f)return;e.preventDefault();
+  const id=f.dataset.cform,ta=f.querySelector("textarea"),text=ta.value.trim(),b=f.querySelector("button");
+  if(text.length<2){ta.focus();return}
+  b.disabled=true;b.textContent="جارٍ النشر…";
+  try{const j=await authed({kind:"comment",shop:id,text});const S=social[id]||{c:[],s:[0,0,""]};S.c.unshift(j.c);S.s=[(S.s[0]||0)+1,S.s[1]||0,S.s[2]||""];social[id]=S;stats[id]=S.s;bumpLocal(PTS.comment,"comments");drawBox(id);updSoc(id);toast("نُشر تعليقك، جزاك الله خيرًا.")}
+  catch(err){b.disabled=false;b.textContent="انشر";toast(err.message==="link"?"التعليقات بلا روابط. احذف الرابط ثم انشر.":err.message==="busy"?"وصلت إلى حد التعليقات اليوم. عُد غدًا إن شاء الله.":err.message==="auth"?"انتهت جلستك. ادخل مرة أخرى من «حسابي».":"تعذّر النشر الآن. حاول بعد قليل.")}
+});
+
+drawChips();loadConf();renderAccNote();
+if(acct&&Date.now()-(acct.at||0)>6e5)refreshMe();
 if(me){const m=$("locMsg");m.className="locmsg ok";m.textContent=pref.city?`منطقتك: ${pref.area?pref.area+"، ":""}${pref.city}. تظهر محلات ${pref.area?"منطقتك":"مدينتك"} أولًا، والمسافات تقريبية.`:"يُستخدم آخر موقع حدّدته. المحلات مرتبة من الأقرب إليك."}else $("sort").value="early";
 if(shops.length)loaded=true;
 renderFind();route();load();
