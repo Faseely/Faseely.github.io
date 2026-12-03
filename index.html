@@ -205,6 +205,17 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .tag.reg{background:var(--okbg);color:var(--ok)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
+.annc{display:flex;align-items:center;gap:8px;padding:8px max(5vw,18px);background:color-mix(in srgb,var(--gold) 22%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));font-size:14px;line-height:1.6}
+.annc[hidden]{display:none}
+.annc p{margin:0;flex:1;text-align:center}
+.annc .lnk{font-size:14px;padding:0;min-height:0}
+.annx{flex:none;width:32px;height:32px;border:0;background:none;color:var(--mute);font-size:22px;line-height:1;cursor:pointer;border-radius:8px}
+.annx:focus-visible{outline:2px solid var(--indigo)}
+.notice{display:flex;gap:12px;align-items:flex-start;margin-top:16px;padding:14px 16px;border-radius:16px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 50%,var(--line))}
+.notice>svg{flex:none;width:28px;height:28px;margin-top:2px;fill:none;stroke:var(--dawn);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.notice b{display:block;font-size:16px;margin-bottom:2px}
+.notice p{margin:0 0 10px;font-size:14px;line-height:1.7;color:var(--ink)}
+.nbtns{display:flex;flex-wrap:wrap;gap:8px}
 .note{font-size:13px;color:var(--mute);margin-top:16px}
 
 /* join */
@@ -339,6 +350,10 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     </nav>
   </div>
 </header>
+<div class="annc" id="annc" role="note" hidden>
+  <p>الدليل ما زال في بدايته، ويكبر بمساهمتكم. <button type="button" class="lnk" data-suggest>اقترح محلًا</button> أو <a class="lnk" href="#join">سجّل محلك</a></p>
+  <button type="button" class="annx" id="anncX" aria-label="إغلاق التنبيه">×</button>
+</div>
 
 <main>
 <!-- ============ HOME ============ -->
@@ -466,6 +481,14 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <input id="coords" placeholder="أو الصق إحداثياتك أو رابطًا من خرائط قوقل" aria-label="إحداثيات أو رابط">
       </div>
       <p class="locmsg" id="locMsg">لم تحدّد موقعك بعد.</p>
+    </div>
+    <div class="notice" role="note">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg>
+      <div>
+        <b>الدليل ما زال في بدايته</b>
+        <p>المحلات المسجّلة حتى الآن قليلة، وكل محل تضيفه يدلّ غيرك عليه. إن كنت تعرف محلًا يفتح مع الفجر ولم تجده هنا، فأضفه:</p>
+        <div class="nbtns"><button class="btn sm" type="button" data-suggest>تعرف محلًا؟ اقترحه</button><a class="btn sm ghost" href="#join">صاحب محل؟ سجّل محلك</a></div>
+      </div>
     </div>
     <div class="fil">
       <div class="chips" id="chips" role="group" aria-label="النشاط"></div>
@@ -646,8 +669,11 @@ const route=()=>{
   window.scrollTo(0,0);
   if(priv){const d=$("privacy");d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)}
   if(h==="join"||h==="contact")tsLoad();
+  let closed=false;try{closed=sessionStorage.getItem("anncX")==="1"}catch(e){}
+  $("annc").hidden=closed||h==="find";
 };
 window.addEventListener("hashchange",route);
+$("anncX").addEventListener("click",()=>{$("annc").hidden=true;try{sessionStorage.setItem("anncX","1")}catch(e){}});
 
 /* ---------- helpers ---------- */
 const rad=x=>x*Math.PI/180;
