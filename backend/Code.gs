@@ -66,6 +66,7 @@ function doPost(e) {
   try { d = JSON.parse(e.postData.contents || '{}'); } catch (err) { return json_({ ok: false, error: 'invalid' }); }
   if (d.website) return json_({ ok: true }); // حقل فخ للبرامج الآلية
   if (tooFast_(d)) return json_({ ok: true }); // نموذج عُبّئ أسرع من أي إنسان
+  if (!turnstileOk_(d.ts)) return json_({ ok: false, error: 'captcha' }); // تحقق Cloudflare Turnstile
   if (d.kind === 'contact') return handleContact_(d);
 
   const name = txt_(d.n, 120), email = txt_(d.email, 120);
@@ -237,6 +238,24 @@ function bump_(key, max) {
 function canMail_(kind, max) {
   try { if (MailApp.getRemainingDailyQuota() <= LIMITS.reserve) return false; } catch (err) {}
   return bump_('mail_' + kind, max);
+}
+/**
+ * تحقق Cloudflare Turnstile. يعمل فقط بعد حفظ المفتاح السري في
+ * إعدادات المشروع ← Script Properties باسم TURNSTILE_SECRET (لا يُكتب المفتاح في الشيفرة أبدًا).
+ */
+function turnstileOk_(token) {
+  const secret = PropertiesService.getScriptProperties().getProperty('TURNSTILE_SECRET');
+  if (!secret) return true;
+  if (!token) return false;
+  try {
+    const res = UrlFetchApp.fetch('https://challenges.cloudflare.com/turnstile/v0/siteverify', {
+      method: 'post', muteHttpExceptions: true,
+      payload: { secret: secret, response: String(token).slice(0, 2048) }
+    });
+    if (res.getResponseCode() >= 500) return true; // Cloudflare نفسه متعطل: لا نوقف التسجيلات، والحدود اليومية تحمينا
+    const j = JSON.parse(res.getContentText());
+    return j.success === true && (!j.hostname || /(^|\.)maalfajr\.ly$/.test(j.hostname));
+  } catch (err) { return true; }
 }
 /** النموذج أُرسل بعد أقل من ثانية ونصف من بدء تعبئته: برنامج آلي لا إنسان. */
 function tooFast_(d) { return d.ft != null && !(Number(d.ft) >= LIMITS.minFillMs); }

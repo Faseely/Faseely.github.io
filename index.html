@@ -91,6 +91,8 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .slides::after{content:"";position:absolute;inset:0;z-index:2;background:linear-gradient(to top,#0b0e1fcc 0%,transparent 38%);pointer-events:none}
 .scap{position:absolute;z-index:3;inset-inline:16px;bottom:44px;display:flex;flex-wrap:wrap;align-items:center;gap:8px;color:#fff;font-size:15px;font-weight:500;line-height:1.5;text-shadow:0 1px 6px #0008}
 .tag2{background:#ffffff26;backdrop-filter:blur(4px);font-size:12px;padding:2px 10px;border-radius:999px;text-shadow:none}
+.ts{min-height:65px}
+.ts:empty{min-height:0}
 .spause{position:absolute;z-index:3;top:10px;inset-inline-end:10px;width:36px;height:36px;border:0;border-radius:999px;background:#0b0e1f99;color:#fff;cursor:pointer;display:grid;place-items:center;padding:0}
 .spause svg{width:16px;height:16px;fill:currentColor;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .spause:focus-visible{outline:3px solid var(--dawn);outline-offset:2px}
@@ -520,6 +522,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="fWeb" tabindex="-1" autocomplete="off"></label>
       <label class="check"><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
       <label class="check"><input type="checkbox" id="fPledge">أتعهد بفتح أبوابي بعد صلاة الفجر وبتحديث بياناتي إن تغيّر الموعد، وأوافق على نشر اسم المحل ونشاطه وموقعه وموعد فتحه في الدليل. <i>*</i></label>
+      <div class="ts" id="tsReg"></div>
       <button class="btn big" type="submit" id="fSubmit">سجّلني في الدليل</button>
       <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما الاسم والبريد والهاتف فتبقى لدى فريق الحملة للتواصل معك، ولا تُنشر. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
@@ -556,6 +559,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <label>بريدك أو رقم هاتفك (اختياري)<input id="cReach" autocomplete="email" dir="auto" placeholder="لنردّ عليك إن احتجنا"></label>
       </div>
       <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="cWeb" tabindex="-1" autocomplete="off"></label>
+      <div class="ts" id="tsC"></div>
       <button class="btn big" type="submit" id="cSubmit">أرسل الرسالة</button>
       <p class="hint">لا تُنشر رسائلك ولا بيانات تواصلك، وتصل إلى فريق الحملة وحده. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
@@ -623,6 +627,13 @@ let me=store.get("fajrMe",null),pref=store.get("fajrPref",{city:"",area:""}),cat
 
 /* ---------- routing ---------- */
 const PAGES=["home","find","join","contact"];
+const TS_KEY=/(^|\.)maalfajr\.ly$/.test(location.hostname)?"0x4AAAAAAGdwEQNqjTKBA96Y":"1x00000000000000000000AA";
+const TSW={};let tsLoading=false;
+const tsRender=()=>{if(!window.turnstile)return;for(const id of ["tsReg","tsC"]){const el=$(id);if(el&&TSW[id]==null&&!el.closest(".page[hidden]"))TSW[id]=turnstile.render(el,{sitekey:TS_KEY,language:"ar",theme:"auto",size:"flexible",action:id==="tsReg"?"register":"contact"})}};
+window.tsReady=tsRender;
+const tsLoad=()=>{if(window.turnstile){tsRender();return}if(tsLoading)return;tsLoading=true;const sc=document.createElement("script");sc.src="https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=tsReady";sc.async=true;sc.defer=true;document.head.appendChild(sc)};
+const tsToken=id=>{try{return window.turnstile&&TSW[id]!=null?turnstile.getResponse(TSW[id])||"":""}catch(e){return""}};
+const tsReset=id=>{try{if(window.turnstile&&TSW[id]!=null)turnstile.reset(TSW[id])}catch(e){}};
 const route=()=>{
   let h=location.hash.slice(1);const priv=h==="privacy";if(priv)h="contact";
   if(!PAGES.includes(h))h="home";
@@ -630,6 +641,7 @@ const route=()=>{
   document.querySelectorAll("[data-r]").forEach(a=>{if(a.dataset.r===h)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});
   window.scrollTo(0,0);
   if(priv){const d=$("privacy");d.open=true;setTimeout(()=>d.scrollIntoView({behavior:"smooth",block:"start"}),60)}
+  if(h==="join"||h==="contact")tsLoad();
 };
 window.addEventListener("hashchange",route);
 
@@ -788,6 +800,7 @@ $("reg").addEventListener("submit",async e=>{
   if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.","err");return}
   const wants=$("fMail").checked;
   const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg")};
+  data.ts=tsToken("tsReg");if(!data.ts){tsLoad();msg("لحظة واحدة: نتحقق أنك لست برنامجًا آليًا. انتظر حتى تظهر علامة النجاح في المربع فوق الزر، ثم اضغط مرة أخرى.","err");return}
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
@@ -796,8 +809,8 @@ $("reg").addEventListener("submit",async e=>{
     e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();
     msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?(j.logo==="later"?" وسيصلك الشعار على بريدك خلال يوم، ويمكنك تحميله الآن من قسم «حمّل الشعار».":j.logo==="dup"?" وقد أرسلنا الشعار إلى بريدك اليوم من قبل.":" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها."):" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
   }catch(err){
-    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
-  }finally{b.disabled=false;b.textContent="سجّلني في الدليل"}
+    msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
+  }finally{b.disabled=false;b.textContent="سجّلني في الدليل";tsReset("tsReg")}
 });
 
 /* ---------- share ---------- */
@@ -846,15 +859,16 @@ $("cform").addEventListener("submit",async e=>{
   if(t[1]&&!v("cShop")){cmsg("اكتب "+t[1]+".","err");$("cShop").focus();return}
   let mapTxt="";
   if(t[3]&&v("cMap")){mapTxt=mapLink(v("cMap"));if(!mapTxt){cmsg("لم أتعرف على الرابط. الصق رابطًا من خرائط قوقل، أو إحداثيات مثل 32.8872, 13.1913","err");$("cMap").focus();return}}
+  const ts=tsToken("tsC");if(!ts){tsLoad();cmsg("لحظة واحدة: نتحقق أنك لست برنامجًا آليًا. انتظر حتى تظهر علامة النجاح في المربع فوق الزر، ثم اضغط مرة أخرى.","err");return}
   const b=$("cSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
-    const r=await fetch(API,{method:"POST",body:JSON.stringify({kind:"contact",type:t[0],name:v("cName"),reach:v("cReach"),shop:t[1]?v("cShop"):"",message:mapTxt?message+"\nالموقع على الخريطة: "+mapTxt:message,website:v("cWeb"),ft:ftOf("cform")})});
+    const r=await fetch(API,{method:"POST",body:JSON.stringify({kind:"contact",ts,type:t[0],name:v("cName"),reach:v("cReach"),shop:t[1]?v("cShop"):"",message:mapTxt?message+"\nالموقع على الخريطة: "+mapTxt:message,website:v("cWeb"),ft:ftOf("cform")})});
     const res=await r.json();if(!res||!res.ok)throw new Error(res&&res.error||"x");
     const hadReach=!!v("cReach");
     e.target.reset();document.querySelector('input[name="cType"]').checked=true;syncC();
     cmsg("وصلتنا رسالتك، جزاك الله خيرًا."+(hadReach?" سنتواصل معك إن احتجنا.":" وإن أردت أن نردّ عليك فاترك بريدك أو رقمك في رسالة قادمة."),"ok");
-  }catch(err){cmsg(String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من الرسائل. أعد المحاولة غدًا إن شاء الله.":"تعذّر إرسال الرسالة الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err")}
-  finally{b.disabled=false;b.textContent="أرسل الرسالة"}
+  }catch(err){cmsg(String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من الرسائل. أعد المحاولة غدًا إن شاء الله.":"تعذّر إرسال الرسالة الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err")}
+  finally{b.disabled=false;b.textContent="أرسل الرسالة";tsReset("tsC")}
 });
 
 drawChips();
