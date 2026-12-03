@@ -18,8 +18,8 @@ const SHEET_ID = '1xICVjzeLxRnRuYX69dAZzem_ZOTriNyhjwbtBzq5osk'; // جدول «�
 const SHEET = 'التسجيلات';
 const STATUS = { pending: 'قيد المراجعة', approved: 'معتمد', rejected: 'مرفوض' };
 const HEAD = ['تاريخ التسجيل', 'الحالة', 'اسم المحل أو الجهة', 'النشاط', 'المدينة', 'الحي',
-  'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول', 'البريد الإلكتروني', 'الهاتف',
-  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر', 'رابط الخريطة'];
+  'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول أو المُدخل', 'البريد الإلكتروني', 'الهاتف',
+  'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر', 'رابط الخريطة', 'يُذكر اسمه ضمن المساهمين'];
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const COL = { status: 2, sent: 14 };
 
@@ -53,7 +53,7 @@ function doGet(e) {
     n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
     t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
     lat: num_(r[7]), lng: num_(r[8]),
-    days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : '', m: mapUrl_(r[17])
+    days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : (r[16] === 'صاحب المحل' ? 'o' : ''), m: mapUrl_(r[17])
   }));
   const out = { ok: true, shops: shops };
   cache.put('shops', JSON.stringify(out), 120); // يتحدّث الدليل خلال دقيقتين من أي تعديل
@@ -69,8 +69,15 @@ function doPost(e) {
   if (!turnstileOk_(d.ts)) return json_({ ok: false, error: 'captcha' }); // تحقق Cloudflare Turnstile
   if (d.kind === 'contact') return handleContact_(d);
 
-  const name = txt_(d.n, 120), email = txt_(d.email, 120);
-  if (!name || !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)) return json_({ ok: false, error: 'invalid' });
+  // يضيف المحل صاحبه أو زبون يعرفه، بالنموذج نفسه
+  const role = d.role === 'visitor' ? 'visitor' : 'owner';
+  const name = txt_(d.n, 120);
+  let email = txt_(d.email, 120);
+  const okEmail = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email);
+  if (!okEmail) email = '';
+  const phone = txt_(d.phone, 30), okPhone = String(phone).replace(/\D/g, '').length >= 7;
+  if (!name || (!okEmail && !okPhone)) return json_({ ok: false, error: 'invalid' });
+  const contactKey = (email || String(phone).replace(/\D/g, '')).toLowerCase();
 
   let lat = Number(d.lat), lng = Number(d.lng);
   let hasLoc = d.lat !== '' && d.lat != null && isFinite(lat) && isFinite(lng) && Math.abs(lat) <= 90 && Math.abs(lng) <= 180;
@@ -80,7 +87,7 @@ function doPost(e) {
     if (p) { lat = p.lat; lng = p.lng; hasLoc = true; }
   }
   const time = d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
-  const wants = d.wantsLogo === true;
+  const wants = role === 'owner' && d.wantsLogo === true && !!email;
   const dayList = String(d.days || '').split(/[،,]\s*/).map(x => x.trim()).filter(x => DAYS.indexOf(x) >= 0);
   const days = d.days === 'كل يوم' || dayList.length === 7 ? 'كل يوم' : dayList.join('، ');
 
@@ -89,21 +96,22 @@ function doPost(e) {
   let rowNo, sameEmail = false;
   try {
     const sh = sheet_();
-    // منع التكرار: نفس البريد ونفس الاسم خلال آخر 24 ساعة
+    // منع التكرار: نفس وسيلة التواصل ونفس الاسم خلال آخر 24 ساعة
     const last = sh.getLastRow();
     let recent = [];
     if (last > 1) {
       const start = Math.max(2, last - 199);
-      recent = sh.getRange(start, 1, last - start + 1, 11).getValues()
-        .filter(r => String(r[10]).toLowerCase() === email.toLowerCase() && (new Date() - new Date(r[0])) < 864e5);
+      recent = sh.getRange(start, 1, last - start + 1, 12).getValues()
+        .filter(r => ((String(r[10]).toLowerCase() || String(r[11]).replace(/\D/g, '')) === contactKey) && (new Date() - new Date(r[0])) < 864e5);
       if (recent.some(r => String(r[2]) === name)) return json_({ ok: true, duplicate: true });
     }
-    sameEmail = recent.length > 0;
+    sameEmail = !!email && recent.some(r => String(r[10]).toLowerCase() === email.toLowerCase());
     if (!bump_('reg', LIMITS.regs)) return json_({ ok: false, error: 'busy' });
     sh.appendRow([new Date(), AUTO_APPROVE ? STATUS.approved : STATUS.pending, safe_(name), safe_(txt_(d.c, 40)),
       safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
-      safe_(txt_(d.person, 80)), safe_(email), "'" + txt_(d.phone, 30), wants ? 'نعم' : 'لا', '',
-      days, safe_(txt_(d.note, 160)), 'صاحب المحل', mapLink]);
+      safe_(txt_(d.person, 80)), safe_(email), phone ? "'" + phone : '', wants ? 'نعم' : 'لا', '',
+      days, safe_(txt_(d.note, 160)), role === 'visitor' ? 'اقتراح زائر' : 'صاحب المحل', mapLink,
+      d.credit === true ? 'نعم' : 'لا']);
     rowNo = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -121,9 +129,9 @@ function doPost(e) {
     try {
       MailApp.sendEmail({
         to: Session.getEffectiveUser().getEmail(), name: SENDER_NAME,
-        subject: 'تسجيل جديد في «نفتح مع الفجر»: ' + name,
+        subject: (role === 'visitor' ? 'اقتراح محل جديد: ' : 'تسجيل جديد من صاحب محل: ') + name,
         htmlBody: '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px">' +
-          '<p>سجّل <b>' + esc_(name) + '</b> (' + esc_(txt_(d.city, 40)) + ') في الحملة.</p>' +
+          '<p>' + (role === 'visitor' ? 'اقترح زائرٌ' : 'سجّل صاحبُ المحل') + ' <b>' + esc_(name) + '</b> (' + esc_(txt_(d.city, 40)) + ').</p>' +
           '<p>افتح الجدول وغيّر «الحالة» إلى «معتمد» ليظهر في الدليل:</p>' +
           '<p><a href="' + SpreadsheetApp.openById(SHEET_ID).getUrl() + '">فتح جدول التسجيلات</a></p></div>'
       });
