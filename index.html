@@ -205,6 +205,19 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .tag.reg{background:var(--okbg);color:var(--ok)}
 .acts{display:flex;gap:8px;flex-wrap:wrap;justify-content:flex-end}
 .empty{padding:40px 0;color:var(--mute);text-align:center}
+.roles{display:grid;gap:10px}
+.role{display:flex;gap:12px;align-items:flex-start;padding:14px;border:1.5px solid var(--line);border-radius:14px;background:var(--card);cursor:pointer}
+form.reg .role input[type=radio]{margin:3px 0 0;width:22px;height:22px;min-height:0;padding:0;border:0;accent-color:var(--indigo);flex:none}
+form.reg .role{display:flex}
+.role>span{flex:1;min-width:0}
+.role b{display:block;font-size:16px}
+.role small{display:block;color:var(--mute);font-size:13px;margin-top:2px;font-weight:400}
+.role:has(input:checked){border-color:var(--indigo);background:color-mix(in srgb,var(--indigo) 8%,var(--card))}
+.role:focus-within{outline:2px solid var(--indigo);outline-offset:2px}
+#fAfterRole{display:grid;gap:14px}
+#fAfterRole[hidden]{display:none}
+.addhint{margin:0 0 4px;padding:12px 14px;border-radius:12px;background:color-mix(in srgb,var(--gold) 16%,var(--card));font-size:14px}
+.tag.own{background:var(--okbg);color:var(--ok)}
 .annc{display:flex;align-items:center;gap:8px;padding:8px max(5vw,18px);background:color-mix(in srgb,var(--gold) 22%,var(--bg));border-bottom:1px solid color-mix(in srgb,var(--gold) 50%,var(--line));font-size:14px;line-height:1.6}
 .annc[hidden]{display:none}
 .annc p{margin:0;flex:1;text-align:center}
@@ -346,12 +359,12 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <a href="#home" data-r="home">الفكرة</a>
       <a href="#find" data-r="find">ابحث عن محل</a>
       <a href="#contact" data-r="contact">تواصل معنا</a>
-      <a href="#join" data-r="join" class="cta">سجّل محلك</a>
+      <a href="#join" data-r="join" class="cta">أضف محلًا</a>
     </nav>
   </div>
 </header>
 <div class="annc" id="annc" role="note" hidden>
-  <p>الدليل ما زال في بدايته، ويكبر بمساهمتكم. <button type="button" class="lnk" data-suggest>اقترح محلًا</button> أو <a class="lnk" href="#join">سجّل محلك</a></p>
+  <p>الدليل ما زال في بدايته، ويكبر بمساهمتكم. <a class="lnk" href="#join">أضف محلًا تعرفه</a></p>
   <button type="button" class="annx" id="anncX" aria-label="إغلاق التنبيه">×</button>
 </div>
 
@@ -383,7 +396,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       </figure>
       <div class="hbtns">
         <a class="btn big" href="#find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث عن أقرب محل</a>
-        <a class="btn big ghost" href="#join">سجّل محلك أو جهتك</a>
+        <a class="btn big ghost" href="#join">أضف محلًا إلى الدليل</a>
         <p class="joined" id="joined" hidden></p>
       </div>
     </div>
@@ -459,8 +472,8 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
   <div class="band closing">
     <div class="wrap narrow">
       <h2>كن أول من يفتح مع الفجر في حيّك</h2>
-      <p>سجّل محلك أو جهتك في الدليل، وحمّل الشعار لتعلّقه على واجهتك. والفكرة ملك لكل من أراد أن يحملها ويطوّرها.</p>
-      <div class="cbtns"><a class="btn big" href="#join">سجّل محلك الآن</a><button class="btn big ghost" type="button" data-share-campaign>شارك الحملة</button></div>
+      <p>أضف محلك أو محلًا تعرفه إلى الدليل، وحمّل الشعار لتعلّقه على الواجهة. والفكرة ملك لكل من أراد أن يحملها ويطوّرها.</p>
+      <div class="cbtns"><a class="btn big" href="#join">أضف محلًا الآن</a><button class="btn big ghost" type="button" data-share-campaign>شارك الحملة</button></div>
     </div>
   </div>
 </section>
@@ -486,8 +499,8 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8"/><path d="M12 13c0-4 3-6 7-6 0 4-3 6-7 6z"/><path d="M12 15c0-3-2-5-6-5 0 3 2 5 6 5z"/></svg>
       <div>
         <b>الدليل ما زال في بدايته</b>
-        <p>المحلات المسجّلة حتى الآن قليلة، وكل محل تضيفه يدلّ غيرك عليه. إن كنت تعرف محلًا يفتح مع الفجر ولم تجده هنا، فأضفه:</p>
-        <div class="nbtns"><button class="btn sm" type="button" data-suggest>تعرف محلًا؟ اقترحه</button><a class="btn sm ghost" href="#join">صاحب محل؟ سجّل محلك</a></div>
+        <p>المحلات المسجّلة حتى الآن قليلة، وكل محل تضيفه يدلّ غيرك عليه. إن كنت تعرف محلًا يفتح مع الفجر ولم تجده هنا، فأضفه في دقيقة، صاحبَه كنت أو زبونًا يعرفه.</p>
+        <div class="nbtns"><a class="btn sm" href="#join">أضف محلًا</a></div>
       </div>
     </div>
     <div class="fil">
@@ -506,8 +519,8 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 <!-- ============ JOIN ============ -->
 <section class="page" id="p-join" hidden>
   <div class="phead"><div class="wrap">
-    <h1>سجّل محلك أو جهتك</h1>
-    <p>انضم إلى من يبدأ يومه مع الفجر. يظهر اسمك في الدليل، وتحصل على الشعار لتعلّقه على واجهتك.</p>
+    <h1>أضف محلًا إلى الدليل</h1>
+    <p>صاحب المحل أو زبون يعرفه، الخطوات نفسها. كل محل تضيفه يدلّ الناس عليه، ولك أجر الدلالة على الخير إن شاء الله.</p>
   </div></div>
   <div class="wrap band jgrid" style="padding-top:36px">
     <form class="reg" id="reg" novalidate style="position:relative">
@@ -531,27 +544,38 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
           <label>الحي أو المنطقة<select id="fArea"></select></label>
         </div>
         <label id="fAreaOtherWrap" hidden>اكتب اسم المنطقة<input id="fAreaOther" placeholder="اسم الحي أو المنطقة"></label>
-        <label>وصف المكان (اختياري)<input id="fNote" maxlength="160" placeholder="مثال: بجانب جامع الرحمة، أو على طريق السبعين"><span class="hint">معلم قريب يساعد الناس على الوصول إليك.</span></label>
+        <label>وصف المكان (اختياري)<input id="fNote" maxlength="160" placeholder="مثال: بجانب جامع الرحمة، أو على طريق السبعين"><span class="hint">معلم قريب يساعد الناس على الوصول إليه.</span></label>
         <label>موقع المحل على الخريطة
           <input id="fLoc" placeholder="الصق رابط خرائط قوقل أو الإحداثيات">
-          <span class="hint">افتح محلك في خرائط قوقل، ثم «مشاركة» ثم «نسخ الرابط»، والصقه هنا. ونستخرج نحن الإحداثيات منه.</span>
+          <span class="hint">افتح المحل في خرائط قوقل، ثم «مشاركة» ثم «نسخ الرابط»، والصقه هنا. ونستخرج نحن الإحداثيات منه.</span>
         </label>
         <button class="btn ghost sm" type="button" id="fGeo" style="justify-self:start"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg>أنا في المحل الآن، استخدم موقعي</button>
       </fieldset>
       <fieldset>
-        <legend>بيانات التواصل</legend>
-        <div class="two">
-          <label>اسم المسؤول<input id="fPerson" autocomplete="name"></label>
-          <label>رقم الهاتف<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="09x xxx xxxx"></label>
+        <legend>من أنت بالنسبة لهذا المحل؟ <i>*</i></legend>
+        <div class="roles" role="radiogroup" aria-label="من أنت بالنسبة لهذا المحل؟">
+          <label class="role"><input type="radio" name="fRole" value="owner"><span><b>صاحب المحل أو أحد العاملين فيه</b><small>يظهر المحل بعلامة «مؤكَّد من صاحبه»</small></span></label>
+          <label class="role"><input type="radio" name="fRole" value="visitor"><span><b>زبون أو شخص يعرف المحل</b><small>يظهر بعلامة «اقتراح زائر» حتى يؤكده صاحبه</small></span></label>
         </div>
-        <label><span>البريد الإلكتروني <i>*</i></span><input id="fEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"><span class="hint">لا يظهر بريدك في الدليل. نستخدمه للتواصل معك بشأن الحملة.</span></label>
       </fieldset>
+      <div id="fAfterRole" hidden>
+        <fieldset>
+          <legend id="contactLbl">بيانات التواصل</legend>
+          <div class="two">
+            <label><span id="personLbl">اسمك</span><input id="fPerson" autocomplete="name"></label>
+            <label>رقم الهاتف<input id="fPhone" inputmode="tel" autocomplete="tel" placeholder="09x xxx xxxx"></label>
+          </div>
+          <label>البريد الإلكتروني<input id="fEmail" type="email" inputmode="email" autocomplete="email" dir="ltr" placeholder="name@example.com"></label>
+          <span class="hint" id="contactHint">يكفي الهاتف أو البريد. لا يُنشر أي منهما، ونستخدمه للتواصل معك وشكرك.</span>
+        </fieldset>
+        <label class="check" id="fMailWrap"><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
+        <label class="check"><input type="checkbox" id="fPledge"><span id="pledgeTxt"></span> <i>*</i></label>
+        <label class="check"><input type="checkbox" id="fCredit">أوافق على ذكر اسمي ضمن المساهمين في الحملة.</label>
+      </div>
       <label class="hp" aria-hidden="true">اترك هذا الحقل فارغًا<input id="fWeb" tabindex="-1" autocomplete="off"></label>
-      <label class="check"><input type="checkbox" id="fMail" checked>أرسلوا لي الشعار بجودة عالية على بريدي الإلكتروني.</label>
-      <label class="check"><input type="checkbox" id="fPledge">أتعهد بفتح أبوابي بعد صلاة الفجر وبتحديث بياناتي إن تغيّر الموعد، وأوافق على نشر اسم المحل ونشاطه وموقعه وموعد فتحه في الدليل. <i>*</i></label>
       <div class="ts" id="tsReg"></div>
-      <button class="btn big" type="submit" id="fSubmit">سجّلني في الدليل</button>
-      <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما الاسم والبريد والهاتف فتبقى لدى فريق الحملة للتواصل معك، ولا تُنشر. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
+      <button class="btn big" type="submit" id="fSubmit">أضف المحل إلى الدليل</button>
+      <p class="hint">يظهر في الدليل اسم المحل ونشاطه وموقعه ووقت فتحه فقط. أما بيانات التواصل فتبقى لدى فريق الحملة ولا تُنشر، ولا يُذكر اسمك ضمن المساهمين إلا إن وافقت. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
 
     <aside class="kit" id="kit">
@@ -573,6 +597,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
   </div></div>
   <div class="wrap band jgrid" style="padding-top:36px">
     <form class="reg" id="cform" novalidate style="position:relative">
+      <p class="addhint">تريد إضافة محل إلى الدليل؟ <a href="#join">أضفه من هنا</a>، صاحبه كنت أو زبونًا يعرفه.</p>
       <div class="msg" id="cmsg" role="status" tabindex="-1"></div>
       <div class="catq" role="radiogroup" aria-labelledby="ctLbl">
         <span class="qlbl" id="ctLbl">موضوع رسالتك <i>*</i></span>
@@ -594,6 +619,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <h2>أسئلة شائعة</h2>
       <details><summary>هل التسجيل في الدليل مجاني؟</summary><p>نعم، التسجيل مجاني تمامًا، وكذلك تحميل الشعار واستخدامه.</p></details>
       <details><summary>هل يجب أن أفتح بعد الفجر كل يوم؟</summary><p>يكفي أن تلتزم بالموعد الذي سجّلته في الأيام التي تعمل فيها. وإن تغيّر موعدك فأخبرنا من هذه الصفحة لنحدّث بياناتك.</p></details>
+      <details><summary>أعرف محلًا يفتح مع الفجر ولست صاحبه، هل أضيفه؟</summary><p>نعم، وهذا من أكبر ما يساعد الحملة. اضغط «أضف محلًا»، واختر في آخر النموذج «زبون أو شخص يعرف المحل». يظهر المحل بعلامة «اقتراح زائر» حتى يؤكده صاحبه.</p></details>
       <details><summary>متى يظهر محلي في الدليل؟</summary><p>بعد أن يراجع فريق الحملة بياناته. نراجع التسجيلات حتى لا يظهر في الدليل محل وهمي أو معلومة خاطئة.</p></details>
       <details><summary>كيف أعدّل بيانات محلي أو أحذفه؟</summary><p>اختر «تعديل أو حذف بيانات محلي» في النموذج، واكتب اسم محلك وما تريد تغييره، والبريد الذي سجّلت به.</p></details>
       <details><summary>وجدت في الدليل محلًا لا يفتح بعد الفجر، ماذا أفعل؟</summary><p>اضغط «إبلاغ عن خطأ» تحت اسم المحل في صفحة البحث، أو اختر «إبلاغ عن معلومة غير صحيحة» هنا. نتحقق من الأمر ونصحّحه.</p></details>
@@ -613,7 +639,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 <nav class="tabbar" id="tabbar" aria-label="الصفحات">
   <a href="#home" data-r="home"><svg viewBox="0 0 24 24"><circle cx="12" cy="15" r="4"/><path d="M3 19h18M12 4v3M5 9l2 2M19 9l-2 2"/></svg>الفكرة</a>
   <a href="#find" data-r="find"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/></svg>ابحث</a>
-  <a href="#join" data-r="join"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>سجّل</a>
+  <a href="#join" data-r="join"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>أضف</a>
   <a href="#contact" data-r="contact"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9h8M8 12h5"/></svg>تواصل</a>
 </nav>
 
@@ -724,7 +750,7 @@ const MAPURL=/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.|maps\.)?google
 const gmap=x=>{const u=(String(x||"").match(/https?:\/\/[^\s<>"']+/i)||[""])[0].replace(/^http:/i,"https:");return MAPURL.test(u)?u.slice(0,300):""};
 const clean=d=>{
   if(!d||typeof d!=="object")return null;
-  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":"",m:MAPURL.test(String(d.m||""))?String(d.m).slice(0,300):""};
+  const s={n:String(d.n||"").slice(0,120),c:String(d.c||"أخرى").slice(0,40),city:String(d.city||"").slice(0,40),a:String(d.a||"").slice(0,80),t:tOk(d.t)?d.t:"",days:String(d.days||"").slice(0,80),note:String(d.note||"").slice(0,160),src:d.src==="s"?"s":d.src==="o"?"o":"",m:MAPURL.test(String(d.m||""))?String(d.m).slice(0,300):""};
   const lat=Number(d.lat),lng=Number(d.lng);
   if(d.lat!==""&&d.lat!=null&&isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){const flip=(lat<18||lat>34)&&lng>=18&&lng<=34&&lat>=8&&lat<=26;s.lat=flip?lng:lat;s.lng=flip?lat:lng}
   return s.n?s:null;
@@ -752,14 +778,14 @@ const renderFind=()=>{
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
     return `<article class="row${me?"":" nokm"}">
       ${me?`<div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>`:""}
-      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src?'<span class="tag sug">اقتراح زائر</span>':""}</span></h3>
+      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src==="s"?'<span class="tag sug">اقتراح زائر</span>':s.src==="o"?'<span class="tag own">✓ مؤكَّد من صاحبه</span>':""}</span></h3>
         <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
         ${s.t?`<p class="t">${esc(tLabel(s.t))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
         ${s.days?`<p class="m2">أيام العمل: <b>${esc(s.days)}</b></p>`:'<p class="m2 unk">أيام العمل: لم تُذكر بعد</p>'}
         ${s.note?`<p class="m2">${esc(s.note)}</p>`:""}
         <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p></div>
       <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a>${dir?`<a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:""}`:'<span class="m2 unk">الموقع على الخريطة: لم يُحدَّد بعد</span>'}</div>
-    </article>`}).join(""):`<div class="empty"><p>${shops.length?(todayOnly?"لا توجد محلات تفتح اليوم في هذا البحث.":"لا توجد نتائج في هذا البحث."):"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أرسل له رابط الموقع ليسجّل نفسه، أو اقترحه علينا.</p><a class="btn" href="#join">سجّل محلك</a> <button class="btn ghost" type="button" data-suggest>اقترح محلًا</button></div>`;
+    </article>`}).join(""):`<div class="empty"><p>${shops.length?(todayOnly?"لا توجد محلات تفتح اليوم في هذا البحث.":"لا توجد نتائج في هذا البحث."):"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أضفه بنفسك في دقيقة، أو أرسل لصاحبه رابط الموقع.</p><a class="btn" href="#join">أضف محلًا</a></div>`;
 };
 const load=async()=>{
   if(!API){loaded=true;renderFind();return}
@@ -822,6 +848,14 @@ $("fDays").addEventListener("change",e=>{
   if(e.target.id==="dAll")boxes.forEach(b=>b.checked=e.target.checked);
   else $("dAll").checked=boxes.every(b=>b.checked);
 });
+const PLEDGE={owner:"أتعهد بفتح أبوابي بعد صلاة الفجر وبتحديث بياناتي إن تغيّر الموعد، وأوافق على نشر اسم المحل ونشاطه وموقعه وموعد فتحه في الدليل.",visitor:"أتعهد بأن ما أدخلته صحيح بحسب علمي، وأن هذا المحل يفتح فعلًا بعد صلاة الفجر، وبأن أبلّغكم إن عرفت أي خطأ أو تغيير لتصحيحه."};
+const roleVal=()=>(document.querySelector('input[name="fRole"]:checked')||{}).value||"";
+const syncRole=()=>{const r=roleVal();$("fAfterRole").hidden=!r;if(!r)return;const own=r==="owner";
+  $("personLbl").textContent=own?"اسم المسؤول (اختياري)":"اسمك";
+  $("contactLbl").textContent=own?"بيانات التواصل مع المحل":"بياناتك";
+  $("contactHint").textContent=own?"يكفي الهاتف أو البريد، والبريد لازم لإرسال الشعار إليك. لا يُنشر أي منهما.":"يكفي الهاتف أو البريد. لا يُنشر أي منهما، ونستخدمه للتواصل معك وشكرك على مساهمتك.";
+  $("fMailWrap").hidden=!own;$("pledgeTxt").textContent=PLEDGE[r]};
+document.querySelectorAll('input[name="fRole"]').forEach(x=>x.addEventListener("change",syncRole));
 const daysVal=()=>{const c=[...document.querySelectorAll('input[name="fDay"]:checked')].map(b=>b.value);return c.length===7?"كل يوم":c.join("، ")};
 const msg=(t,kind)=>{const m=$("msg");m.className="msg on "+kind;m.textContent=t;m.focus({preventScroll:true});m.scrollIntoView({behavior:"smooth",block:"center"})};
 if(!API){const g=$("gate");g.hidden=false;g.textContent="يُفتح التسجيل قريبًا بإذن الله. يمكنك الآن تحميل الشعار من قسم «حمّل الشعار».";$("fSubmit").disabled=true}
@@ -834,22 +868,30 @@ $("reg").addEventListener("submit",async e=>{
   if(!catVal()){msg("اختر نوع النشاط أولًا.","err");return}
   if(!name){msg("اكتب "+$("nameLbl").textContent+".","err");$("fName").focus();return}
   if(locTxt&&!p&&!mapU){msg("لم أتعرف على موقع المحل. الصق رابط محلك من خرائط قوقل، أو إحداثيات مثل: 32.8872, 13.1913، أو استخدم زر «أنا في المحل الآن».","err");$("fLoc").focus();return}
-  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){msg("اكتب بريدًا إلكترونيًا صحيحًا، لنتواصل معك ونرسل لك الشعار.","err");return}
   if(!daysVal()){msg("اختر أيام العمل.","err");return}
-  if(!$("fPledge").checked){msg("يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.","err");return}
-  const wants=$("fMail").checked;
-  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg")};
+  const role=roleVal();
+  if(!role){msg("أخبرنا في آخر النموذج: هل أنت صاحب المحل أم زبون يعرفه؟","err");document.querySelector('input[name="fRole"]').focus();return}
+  const okEmail=/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email),okPhone=v("fPhone").replace(/\D/g,"").length>=7;
+  if(email&&!okEmail){msg("البريد الإلكتروني غير صحيح. صحّحه أو اتركه فارغًا واكتب رقم هاتفك.","err");$("fEmail").focus();return}
+  if(!okEmail&&!okPhone){msg("اترك رقم هاتفك أو بريدك، لنتواصل معك إن احتجنا.","err");$("fPhone").focus();return}
+  const wants=role==="owner"&&$("fMail").checked;
+  if(wants&&!okEmail){msg("اكتب بريدك لنرسل لك الشعار، أو ألغِ خيار إرسال الشعار بالبريد.","err");$("fEmail").focus();return}
+  const credit=$("fCredit").checked;
+  if(credit&&!v("fPerson")){msg("اكتب اسمك لنذكره ضمن المساهمين.","err");$("fPerson").focus();return}
+  if(!$("fPledge").checked){msg(role==="owner"?"يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.":"يُرجى تأكيد التعهد بصحة المعلومات.","err");return}
+  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,role,credit,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg")};
   data.ts=tsToken("tsReg");if(!data.ts){tsLoad();msg("لحظة واحدة: نتحقق أنك لست برنامجًا آليًا. انتظر حتى تظهر علامة النجاح في المربع فوق الزر، ثم اضغط مرة أخرى.","err");return}
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
     const j=await r.json();
     if(!j||!j.ok)throw new Error(j&&j.error||"x");
-    e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();
+    e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();syncRole();
+    if(role==="visitor"){msg(`جزاك الله خيرًا! وصلنا اقتراحك «${name}»، وسيظهر في الدليل بعد مراجعته، ولك أجر الدلالة على الخير إن شاء الله.`+(credit?" وسنذكر اسمك ضمن المساهمين.":""),"ok");return}
     msg(`جزاك الله خيرًا! وصلنا تسجيل «${name}»، وسيظهر في الدليل بعد مراجعته.`+(wants?(j.logo==="later"?" وسيصلك الشعار على بريدك خلال يوم، ويمكنك تحميله الآن من قسم «حمّل الشعار».":j.logo==="dup"?" وقد أرسلنا الشعار إلى بريدك اليوم من قبل.":" وأرسلنا الشعار إلى بريدك، فإن لم تجده فانظر في مجلد الرسائل غير المرغوب فيها."):" حمّل الشعار من قسم «حمّل الشعار» وعلّقه على واجهتك."),"ok");
   }catch(err){
     msg(String(err&&err.message)==="invalid"?"تحقق من البيانات المدخلة ثم أعد المحاولة.":String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من التسجيلات. أعد المحاولة غدًا إن شاء الله، أو حمّل الشعار الآن من قسم «حمّل الشعار».":"تعذّر إرسال التسجيل الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err");
-  }finally{b.disabled=false;b.textContent="سجّلني في الدليل";tsReset("tsReg")}
+  }finally{b.disabled=false;b.textContent="أضف المحل إلى الدليل";tsReset("tsReg")}
 });
 
 /* ---------- share ---------- */
@@ -860,7 +902,7 @@ const share=(text,url)=>{
 };
 document.addEventListener("click",e=>{
   if(e.target.closest("[data-share-campaign]"))share("«نفتح مع الفجر»: دليل المحلات والجهات التي تفتح أبوابها بعد صلاة الفجر. ابحث عن أقرب محل، أو سجّل محلك مجانًا 🌅",SITE);
-  if(e.target.closest("[data-suggest]"))openContact("اقتراح محل يفتح مع الفجر","");
+  if(e.target.closest("[data-suggest]"))location.hash="join";
 });
 $("list").addEventListener("click",e=>{
   const sh=e.target.closest("[data-share-shop]"),rp=e.target.closest("[data-report]");
@@ -876,7 +918,6 @@ const CTYPES=[
  ["اقتراح أو فكرة",null,"اكتب فكرتك أو اقتراحك لتحسين الحملة أو الموقع"],
  ["مساهمة أو تطوير",null,"كيف تحب أن تساهم؟ تصميم، برمجة، نشر الفكرة في منطقتك، التواصل مع أصحاب المحلات أو الجهات…"],
  ["إبلاغ عن معلومة غير صحيحة","اسم المحل أو الجهة","ما الخطأ؟ مثلًا: المحل لا يفتح بعد الفجر، أو موقعه على الخريطة غير صحيح",1],
- ["اقتراح محل يفتح مع الفجر","اسم المحل ومنطقته","أخبرنا عن المحل: متى يفتح؟ وما أيام عمله؟ وهل تعرف صاحبه؟",1],
  ["تعديل أو حذف بيانات محلي","اسم محلك كما سجّلته","ما الذي تريد تعديله أو حذفه؟ واكتب في الأسفل البريد الذي سجّلت به لنتحقق منك",1],
  ["أخرى",null,"اكتب رسالتك"]
 ];
