@@ -192,6 +192,9 @@ button,input,select,textarea{font:inherit;font-size:16px;color:inherit}
 .count{color:var(--mute);font-size:15px;margin:6px 0 0}
 .list{border-top:1px solid var(--line);margin-top:10px}
 .row{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:16px;align-items:center;padding:18px 0;border-bottom:1px solid var(--line)}
+.row.nokm{grid-template-columns:minmax(0,1fr) auto}
+#lArea:disabled{display:none}
+.count .lnk{font-size:inherit}
 .km{text-align:center;line-height:1.1}
 .km b{display:block;font-family:var(--serif);font-weight:300;font-size:30px;color:var(--indigo)}
 .km small{font-size:13px;color:var(--mute)}
@@ -309,6 +312,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
  .tabbar a[aria-current=page]{color:var(--indigo)}
  body{padding-bottom:70px}
  .row{grid-template-columns:4.2em minmax(0,1fr)}
+ .row.nokm{grid-template-columns:minmax(0,1fr)}
  .acts{grid-column:1/-1;justify-content:stretch}.acts .btn{flex:1}
  .two{grid-template-columns:1fr}
  .pgrid img{max-width:250px}
@@ -466,7 +470,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     <div class="fil">
       <div class="chips" id="chips" role="group" aria-label="النشاط"></div>
       <div style="display:flex;gap:10px;flex-wrap:wrap">
-        <select id="city" aria-label="المدينة"></select>
+        <button class="chip" type="button" id="today" aria-pressed="false" title="يُخفي المحلات المعروف أنها مغلقة اليوم"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4M9 15l2 2 4-4"/></svg>يفتح اليوم</button>
         <select id="sort" aria-label="الترتيب"><option value="near">الأقرب إليك</option><option value="early">الأبكر فتحًا</option><option value="name">حسب الاسم</option></select>
       </div>
     </div>
@@ -661,8 +665,7 @@ const icoDl='<svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/><
 
 /* ---------- directory ---------- */
 const opts=list=>list.map(c=>`<option>${esc(c)}</option>`).join("");
-$("city").innerHTML='<option value="">كل المدن</option>'+opts(CITIES);
-$("lCity").innerHTML='<option value="">اختر مدينتك</option>'+opts(CITIES);
+$("lCity").innerHTML='<option value="">اختر مدينتك (كل المدن)</option>'+opts(CITIES);
 $("fCity").innerHTML=opts(CITIES);
 const fillAreas=(sel,city,first)=>{const c=cityOf(city);const a=c?c[3]:[];sel.innerHTML=first+opts(a);return a.length};
 const fillJoinAreas=()=>{fillAreas($("fArea"),$("fCity").value,'<option value="">اختر المنطقة</option>');$("fArea").insertAdjacentHTML("beforeend",'<option value="__other">منطقة أخرى (اكتبها)</option>');$("fAreaOtherWrap").hidden=true};
@@ -700,23 +703,29 @@ const clean=d=>{
   if(d.lat!==""&&d.lat!=null&&isFinite(lat)&&isFinite(lng)&&Math.abs(lat)<=90&&Math.abs(lng)<=180){const flip=(lat<18||lat>34)&&lng>=18&&lng<=34&&lat>=8&&lat<=26;s.lat=flip?lng:lat;s.lng=flip?lat:lng}
   return s.n?s:null;
 };
+const DAYN=["الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة","السبت"];
+const todayName=()=>DAYN[new Date().getDay()];
+// المحل الذي لم تُذكر أيامه يبقى ظاهرًا، ونخفي فقط ما نعرف أنه مغلق اليوم
+const opensToday=s=>!s.days||s.days==="كل يوم"||s.days.split(/[،,]\s*/).includes(todayName());
+let todayOnly=false;
 const renderFind=()=>{
-  const city=$("city").value,sort=$("sort").value;
+  const city=pref.city||"",sort=$("sort").value;
   let list=shops.map(s=>({...s,d:me&&isNum(s.lat)?km(me,s):null}))
-    .filter(s=>(cat==="الكل"||s.c===cat)&&(!city||s.city===city));
+    .filter(s=>(cat==="الكل"||s.c===cat)&&(!city||s.city===city)&&(!todayOnly||opensToday(s)));
   lastList=list;
   const rank=s=>!pref.city?0:s.city!==pref.city?2:pref.area&&s.a!==pref.area?1:0;
   if(sort==="near"&&me)list.sort((a,b)=>rank(a)-rank(b)||(a.d??1e9)-(b.d??1e9));
   else if(sort==="name")list.sort((a,b)=>a.n.localeCompare(b.n,"ar"));
   else list.sort((a,b)=>tKey(a.t).localeCompare(tKey(b.t)));
-  $("count").textContent=!loaded&&!shops.length?(loadErr?"تعذّر تحميل الدليل الآن. تحقق من الاتصال وحاول لاحقًا.":"جارٍ تحميل الدليل…"):list.length?`${list.length} من المحلات والجهات${city?" في "+city:""}${sort==="near"&&!me?" · حدّد موقعك ليظهر الأقرب":""}`:"";
+  const allBtn=city?' <button type="button" class="lnk" id="allCities">عرض كل المدن</button>':"";
+  $("count").innerHTML=!loaded&&!shops.length?(loadErr?"تعذّر تحميل الدليل الآن. تحقق من الاتصال وحاول لاحقًا.":"جارٍ تحميل الدليل…"):list.length?`${list.length} من المحلات والجهات${city?" في "+esc(city):""}${todayOnly?" تفتح اليوم ("+todayName()+")":""}${sort==="near"&&!me?" · حدّد موقعك ليظهر الأقرب":""}`+allBtn:(city?`لا توجد محلات${todayOnly?" تفتح اليوم":""} في ${esc(city)} بعد.`+allBtn:"");
   if(!list.length&&!loaded&&!loadErr){$("list").innerHTML="";return}
   $("list").innerHTML=list.length?list.map((s,i)=>{
     const k=s.d!=null?fmtKm(s.d):null;
     const map=s.m?esc(s.m):isNum(s.lat)?`https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
-    return `<article class="row">
-      <div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>
+    return `<article class="row${me?"":" nokm"}">
+      ${me?`<div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>`:""}
       <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src?'<span class="tag sug">اقتراح زائر</span>':""}</span></h3>
         <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
         ${s.t?`<p class="t">${esc(tLabel(s.t))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
@@ -724,7 +733,7 @@ const renderFind=()=>{
         ${s.note?`<p class="m2">${esc(s.note)}</p>`:""}
         <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p></div>
       <div class="acts">${map?`<a class="btn sm" href="${map}" target="_blank" rel="noopener">${icoPin}على الخريطة</a>${dir?`<a class="btn sm ghost" href="${dir}" target="_blank" rel="noopener">${icoGo}الطريق</a>`:""}`:'<span class="m2 unk">الموقع على الخريطة: لم يُحدَّد بعد</span>'}</div>
-    </article>`}).join(""):`<div class="empty"><p>${shops.length?"لا توجد نتائج في هذا البحث.":"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أرسل له رابط الموقع ليسجّل نفسه، أو اقترحه علينا.</p><a class="btn" href="#join">سجّل محلك</a> <button class="btn ghost" type="button" data-suggest>اقترح محلًا</button></div>`;
+    </article>`}).join(""):`<div class="empty"><p>${shops.length?(todayOnly?"لا توجد محلات تفتح اليوم في هذا البحث.":"لا توجد نتائج في هذا البحث."):"لم يُعتمد أي محل في الدليل بعد."}</p><p>هل تعرف محلًا يفتح بعد الفجر؟ أرسل له رابط الموقع ليسجّل نفسه، أو اقترحه علينا.</p><a class="btn" href="#join">سجّل محلك</a> <button class="btn ghost" type="button" data-suggest>اقترح محلًا</button></div>`;
 };
 const load=async()=>{
   if(!API){loaded=true;renderFind();return}
@@ -741,12 +750,15 @@ const setMe=(p,label,keepPref)=>{me=p;store.set("fajrMe",p);if(!keepPref){pref={
 $("useGeo").addEventListener("click",()=>{const m=$("locMsg");m.className="locmsg";m.textContent="جارٍ تحديد موقعك…";geo(p=>setMe(p,"موقعك الحالي"),()=>{m.textContent="تعذّر تحديد موقعك. اسمح للمتصفح بالوصول إلى الموقع، أو اختر مدينتك ومنطقتك من القائمتين، أو الصق إحداثياتك من خرائط قوقل."})});
 const areaCenter=(city,area)=>{const pts=shops.filter(s=>s.city===city&&s.a===area&&isNum(s.lat));if(pts.length)return{lat:pts.reduce((t,s)=>t+s.lat,0)/pts.length,lng:pts.reduce((t,s)=>t+s.lng,0)/pts.length};const c=cityOf(city);return c?{lat:c[1],lng:c[2]}:null};
 const applyPref=()=>{const p=areaCenter(pref.city,pref.area);if(!p)return;store.set("fajrPref",pref);setMe(p,(pref.area?pref.area+"، ":"")+pref.city+" (تقريبي)",true);const m=$("locMsg");m.textContent=`منطقتك: ${pref.area?pref.area+"، ":""}${pref.city}. تظهر محلات ${pref.area?"منطقتك":"مدينتك"} أولًا، والمسافات تقريبية من مركزها.`};
-$("lCity").addEventListener("change",e=>{const c=e.target.value;pref={city:c,area:""};const n=c?fillAreas($("lArea"),c,'<option value="">كل مناطق '+esc(c)+'</option>'):0;$("lArea").disabled=!n;if(!n)$("lArea").innerHTML="";if(c)applyPref()});
+$("lCity").addEventListener("change",e=>{const c=e.target.value;pref={city:c,area:""};const n=c?fillAreas($("lArea"),c,'<option value="">كل مناطق '+esc(c)+'</option>'):0;$("lArea").disabled=!n;if(!n)$("lArea").innerHTML="";if(c)applyPref();else{store.set("fajrPref",pref);allMsg();renderFind()}});
+const allMsg=()=>{const m=$("locMsg");m.className=me?"locmsg ok":"locmsg";m.textContent=me?"تظهر المحلات في كل المدن، مرتبة من الأقرب إلى آخر موقع حدّدته.":"لم تحدّد موقعك بعد."};
+const clearCity=()=>{pref={city:"",area:""};store.set("fajrPref",pref);$("lCity").value="";$("lArea").innerHTML="";$("lArea").disabled=true;allMsg();renderFind()};
+$("count").addEventListener("click",e=>{if(e.target.id==="allCities")clearCity()});
+$("today").addEventListener("click",e=>{todayOnly=!todayOnly;e.currentTarget.setAttribute("aria-pressed",todayOnly);renderFind()});
 $("lArea").addEventListener("change",e=>{pref.area=e.target.value;applyPref()});
 if(pref.city&&cityOf(pref.city)){$("lCity").value=pref.city;if(fillAreas($("lArea"),pref.city,'<option value="">كل مناطق '+esc(pref.city)+'</option>')){$("lArea").disabled=false;$("lArea").value=pref.area}}
 $("coords").addEventListener("change",e=>{const p=parseLoc(e.target.value);if(p)setMe(p,"الإحداثيات التي أدخلتها");else{const m=$("locMsg");m.className="locmsg";m.textContent="لم أتعرف على الإحداثيات. اضغط مطولًا على موقعك في خرائط قوقل وانسخ الأرقام، مثل: 32.8872, 13.1913"}});
 $("chips").addEventListener("click",e=>{const b=e.target.closest(".chip");if(!b)return;cat=b.dataset.c;drawChips();renderFind()});
-$("city").addEventListener("change",renderFind);
 $("sort").addEventListener("change",renderFind);
 
 /* ---------- hero slideshow ---------- */
