@@ -21,7 +21,7 @@ const STATUS = { pending: 'قيد المراجعة', approved: 'معتمد', rej
 const HEAD = ['تاريخ التسجيل', 'الحالة', 'اسم المحل أو الجهة', 'النشاط', 'المدينة', 'الحي',
   'وقت الفتح', 'خط العرض', 'خط الطول', 'اسم المسؤول أو المُدخل', 'البريد الإلكتروني', 'الهاتف',
   'طلب الشعار بالبريد', 'أُرسل الشعار', 'أيام العمل', 'وصف المكان أو ملاحظات', 'المصدر', 'رابط الخريطة', 'يُذكر اسمه ضمن المساهمين',
-  'المعرّف', 'حساب المُضيف'];
+  'المعرّف', 'حساب المُضيف', 'أُبلغ بالاعتماد'];
 const DAYS = ['السبت', 'الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس', 'الجمعة'];
 const COL = { status: 2, sent: 14 };
 
@@ -45,6 +45,8 @@ function setup() {
 /** طلبات القراءة: الدليل، وتعليقات محل، وإحصاءات المحلات، وقائمة المساهمين. */
 function doGet(e) {
   const p = (e && e.parameter) || {}, a = p.action || 'list';
+  try { dailyIfDue_(); } catch (err) {}
+  try { notifyApprovals_(); } catch (err) {}
   if (a === 'social') return json_(socialFor_(String(p.shop || '').slice(0, 20)));
   if (a === 'stats') return json_(shopStats_());
   if (a === 'top') return json_(leaderboard_());
@@ -56,13 +58,14 @@ function listShops_() {
   const cache = CacheService.getScriptCache();
   const hit = cache.get('shops');
   if (hit) return JSON.parse(hit);
-  try { dailyIfDue_(); } catch (err) {}
   const sh = sheet_();
   const rows = sh.getDataRange().getValues().slice(1);
   ensureShopIds_(sh, rows);
   fillCoords_(sh, rows, 3);
+  const by = {};
+  rows_(accSheet_()).forEach(a => { if (a[8] === ACC_STATUS.active && a[7] !== 'لا' && a[2]) by[a[0]] = String(a[2]); });
   const shops = rows.filter(r => r[1] === STATUS.approved && r[2]).map(r => ({
-    id: String(r[19] || ''), n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
+    id: String(r[19] || ''), by: by[r[20]] || '', n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
     t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
     lat: num_(r[7]), lng: num_(r[8]),
     days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : (r[16] === 'صاحب المحل' ? 'o' : ''), m: mapUrl_(r[17])
@@ -110,7 +113,7 @@ function doPost(e) {
 
   const lock = LockService.getScriptLock();
   lock.waitLock(15000);
-  let rowNo, sameEmail = false;
+  let rowNo, sameEmail = false, sid = '';
   try {
     const sh = sheet_();
     // منع التكرار: نفس وسيلة التواصل ونفس الاسم خلال آخر 24 ساعة
@@ -118,9 +121,10 @@ function doPost(e) {
     let recent = [];
     if (last > 1) {
       const start = Math.max(2, last - 199);
-      recent = sh.getRange(start, 1, last - start + 1, 12).getValues()
+      recent = sh.getRange(start, 1, last - start + 1, 21).getValues()
         .filter(r => ((String(r[10]).toLowerCase() || String(r[11]).replace(/\D/g, '')) === contactKey) && (new Date() - new Date(r[0])) < 864e5);
-      if (recent.some(r => String(r[2]) === name)) return json_({ ok: true, duplicate: true });
+      const dup = recent.find(r => String(r[2]) === name);
+      if (dup) return json_({ ok: true, duplicate: true, mine: !!uid && dup[20] === uid, claim: !uid && !dup[20] && dup[19] ? claimTok_(String(dup[19])) : '' });
     }
     sameEmail = !!email && recent.some(r => String(r[10]).toLowerCase() === email.toLowerCase());
     if (!bump_('reg', LIMITS.regs)) return json_({ ok: false, error: 'busy' });
@@ -129,7 +133,7 @@ function doPost(e) {
       safe_(txt_(d.city, 40)), safe_(txt_(d.a, 80)), time, hasLoc ? lat : '', hasLoc ? lng : '',
       safe_(txt_(d.person, 80)), safe_(email), phone ? "'" + phone : '', wants ? 'نعم' : 'لا', '',
       days, safe_(txt_(d.note, 160)), role === 'visitor' ? 'اقتراح زائر' : 'صاحب المحل', mapLink,
-      d.credit === true ? 'نعم' : 'لا', newId_('s', 6, shopIds_(sh)), uid]);
+      d.credit === true ? 'نعم' : 'لا', sid = newId_('s', 6, shopIds_(sh)), uid]);
     rowNo = sh.getLastRow();
   } finally {
     lock.releaseLock();
@@ -156,7 +160,7 @@ function doPost(e) {
     } catch (err) {}
   }
   if (uid) bust_('points', 'top');
-  return json_({ ok: true, logo: logo, mine: !!uid });
+  return json_({ ok: true, logo: logo, mine: !!uid, claim: uid ? '' : claimTok_(sid) });
 }
 
 /** إرسال الشعار إلى المسجّل مع الملفات مرفقة. */
@@ -250,7 +254,7 @@ function handleContact_(d) {
 
 // ===== حدود الاستخدام (حماية من الإساءة) =====
 // حصة البريد في حساب قوقل المجاني 100 مستلم في اليوم، فنقسمها: الشعار 40، تنبيهاتك 15، والملخص اليومي، ونُبقي 10 احتياطًا.
-const LIMITS = { regs: 80, contacts: 80, logos: 40, owner: 15, reserve: 10, minFillMs: 1500 };
+const LIMITS = { regs: 80, contacts: 80, logos: 40, owner: 15, notify: 25, reserve: 10, minFillMs: 1500 };
 function today_() { return Utilities.formatDate(new Date(), 'Africa/Tripoli', 'yyyy-MM-dd'); }
 /** عدّاد يومي: يزيد ويرجع true ما دام تحت الحد. */
 function bump_(key, max) {
@@ -636,7 +640,7 @@ function handleAccount_(d) {
   if (d.kind === 'login') return login_(d);
   const acc = accRow_(uidFromToken_(d.tok));
   if (!acc || acc.status !== ACC_STATUS.active) return { ok: false, error: 'auth' };
-  if (d.kind === 'me') return { ok: true, me: meOf_(acc) };
+  if (d.kind === 'me') { const claimed = applyClaims_(acc.id, d.claims); return { ok: true, claimed: claimed, me: meOf_(acc) }; }
   if (d.kind === 'profile') return profile_(acc, d);
   if (d.kind === 'comment') return comment_(acc, d);
   if (d.kind === 'report') return report_(acc, d);
@@ -681,14 +685,17 @@ function login_(d) {
       bust_('points', 'top');
     }
   } finally { lock.releaseLock(); }
-  return { ok: true, tok: makeToken_(id), isNew: isNew, me: meOf_(accRow_(id)) };
+  const claimed = applyClaims_(id, d.claims);
+  return { ok: true, tok: makeToken_(id), isNew: isNew, claimed: claimed, me: meOf_(accRow_(id)) };
 }
 function meOf_(acc) {
   const m = pointsMap_()[acc.id] || { shops: 0, confirms: 0, comments: 0, invites: 0, p: 0 };
-  const pend = rows_(sheet_()).filter(r => r[20] === acc.id && r[1] === STATUS.pending).length;
+  const regs = rows_(sheet_()).filter(r => r[20] === acc.id && r[2]);
+  const pend = regs.filter(r => r[1] === STATUS.pending).length;
+  const mine = regs.slice(-20).reverse().map(r => ({ n: String(r[2]), st: r[1] === STATUS.approved ? 'ok' : r[1] === STATUS.rejected ? 'no' : 'wait', d: new Date(r[0]).toISOString() }));
   const t = titleOf_(m.p);
   return { id: acc.id, name: acc.name, email: acc.email, code: acc.code, listed: acc.listed, p: m.p, title: t.t, next: t.next,
-    parts: { shops: m.shops, confirms: m.confirms, comments: m.comments, invites: m.invites, pending: pend }, pts: POINTS };
+    parts: { shops: m.shops, confirms: m.confirms, comments: m.comments, invites: m.invites, pending: pend }, pts: POINTS, mine: mine };
 }
 function profile_(acc, d) {
   const name = cleanName_(d.name);
@@ -812,7 +819,8 @@ function shopStats_() {
     if (t > month) s[1]++;
     if (!s[2] || t > new Date(s[2]).getTime()) s[2] = new Date(t).toISOString();
   });
-  const res = { ok: true, s: out };
+  const ids = rows_(sheet_()).filter(r => r[1] === STATUS.approved && r[2] && r[19]).map(r => String(r[19]));
+  const res = { ok: true, s: out, h: idsHash_(ids), n: ids.length };
   cache.put('stats', JSON.stringify(res), 120);
   return res;
 }
@@ -829,4 +837,87 @@ function socialFor_(id) {
   const out = { ok: true, c: list, s: shopStats_().s[id] || [0, 0, ''] };
   cache.put('social:' + id, JSON.stringify(out), 60);
   return out;
+}
+
+
+// ---- نسبة الإضافة لصاحبها بعد إرسالها، وإشعار الاعتماد ----
+/** بصمة قائمة المحلات المعتمدة: يقارنها الموقع ببصمة shops.json ليعرف إن فاته محل جديد. */
+function idsHash_(ids) {
+  let h = 5381;
+  const s = ids.slice().sort().join(',');
+  for (let i = 0; i < s.length; i++) h = ((h << 5) + h + s.charCodeAt(i)) | 0;
+  return (h >>> 0).toString(36);
+}
+/** «سند» يثبت أن هذا المتصفح هو من أضاف المحل، فإذا دخل صاحبه بحسابه لاحقًا نُسبت الإضافة إليه. */
+function claimTok_(sid) { return sid ? sid + '.' + sign_('claim:' + sid).slice(0, 16) : ''; }
+function applyClaims_(uid, claims) {
+  const want = (Array.isArray(claims) ? claims : []).slice(0, 10).map(String).filter(c => {
+    const p = c.split('.');
+    return p.length === 2 && /^s[a-z0-9]{6}$/.test(p[0]) && claimTok_(p[0]) === c;
+  }).map(c => c.split('.')[0]);
+  if (!want.length) return 0;
+  const lock = LockService.getScriptLock();
+  lock.waitLock(15000);
+  let n = 0;
+  try {
+    const sh = sheet_(), last = sh.getLastRow();
+    if (last < 2) return 0;
+    const tu = sh.getRange(2, 20, last - 1, 2).getValues();
+    tu.forEach(r => { if (want.indexOf(String(r[0])) >= 0 && !r[1]) { r[1] = uid; n++; } });
+    if (n) sh.getRange(2, 20, last - 1, 2).setValues(tu);
+  } finally { lock.releaseLock(); }
+  if (n) bust_('points', 'top', 'shops');
+  return n;
+}
+/** عند اعتماد محل: رسالة شكر لمن أضافه (صاحب الحساب، أو من ترك بريده) — مرة واحدة لكل محل. */
+function notifyApprovals_() {
+  const cache = CacheService.getScriptCache();
+  if (cache.get('nchk')) return;
+  cache.put('nchk', '1', 300);
+  const lock = LockService.getScriptLock();
+  if (!lock.tryLock(3000)) return;
+  try {
+    const sh = sheet_(), rows = rows_(sh);
+    if (!rows.length) return;
+    if (sh.getRange(1, 22).getValue() !== HEAD[21]) sh.getRange(1, 22).setValue(HEAD[21]).setFontWeight('bold').setBackground('#0f1638').setFontColor('#ffffff');
+    const props = PropertiesService.getScriptProperties();
+    if (!props.getProperty('NOTIFY_INIT')) { // أول تشغيل: المحلات المعتمدة قبل هذه الميزة لا تُراسَل
+      sh.getRange(2, 22, rows.length, 1).setValues(rows.map(r => [r[21] || (r[1] === STATUS.approved ? 'سابق' : '')]));
+      props.setProperty('NOTIFY_INIT', '1');
+      return;
+    }
+    const accs = {};
+    rows_(accSheet_()).forEach(a => { accs[a[0]] = a; });
+    if (rows.some(r => r[1] === STATUS.approved && !r[21] && r[2])) bust_('points'); // ليظهر في الرسالة مجموع النقاط بعد الاعتماد
+    let sent = 0;
+    rows.forEach((r, i) => {
+      if (sent >= 5 || r[1] !== STATUS.approved || r[21] || !r[2]) return;
+      const a = r[20] && accs[r[20]] && accs[r[20]][8] === ACC_STATUS.active ? accs[r[20]] : null;
+      const to = a ? String(a[3]) : (/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(r[10])) ? String(r[10]) : '');
+      let mark = 'لا بريد';
+      if (to) {
+        if (!canMail_('notify', LIMITS.notify)) return; // نفدت حصة اليوم: نعيد المحاولة لاحقًا
+        try { approvalMail_(to, r, a); mark = 'نعم'; sent++; } catch (err) { mark = 'تعذّر'; }
+      }
+      sh.getRange(i + 2, 22).setValue(mark);
+    });
+    if (sent) bust_('shops');
+  } finally { lock.releaseLock(); }
+}
+function approvalMail_(to, r, a) {
+  const shop = esc_(r[2]), site = SITE_URL.replace(/\/$/, '');
+  const btn = (href, t) => '<p><a href="' + href + '" style="display:inline-block;background:#0f1638;color:#fff;text-decoration:none;padding:10px 20px;border-radius:999px">' + t + '</a></p>';
+  let body;
+  if (a) {
+    const m = pointsMap_()[a[0]] || { p: 0 };
+    body = '<p>جزاك الله خيرًا يا ' + esc_(a[2]) + '!</p><p>اعتُمد <b>' + shop + '</b> الذي أضفته، وصار ظاهرًا في دليل «نفتح مع الفجر»، وأُضيفت إلى حسابك ' + POINTS.shop + ' نقاط.</p>' +
+      '<p>مجموع نقاطك الآن: <b>' + m.p + '</b> (' + titleOf_(m.p).t + ').</p>' + btn(site + '/#me', 'افتح حسابك') +
+      '<p>هل تعرف محلًا آخر يفتح مع الفجر؟ <a href="' + site + '/#join">أضفه من هنا</a>، ولك أجر الدلالة على الخير إن شاء الله.</p>';
+  } else {
+    body = '<p>السلام عليكم ورحمة الله،</p><p>اعتُمد <b>' + shop + '</b> الذي أضفته، وصار ظاهرًا في دليل «نفتح مع الفجر». جزاك الله خيرًا.</p>' +
+      '<p>أنشئ حسابك بضغطة واحدة بحساب قوقل لتُحسب لك ' + POINTS.shop + ' نقاط عن هذا المحل، ونقاط كل مساهمة بعده:</p>' +
+      btn(site + '/?c=' + claimTok_(String(r[19])) + '#me', 'احسب نقاطي');
+  }
+  MailApp.sendEmail({ to: to, name: SENDER_NAME, subject: 'اعتُمد «' + String(r[2]).slice(0, 60) + '» في دليل نفتح مع الفجر',
+    htmlBody: '<div dir="rtl" style="font-family:Tahoma,sans-serif;font-size:15px;line-height:1.9;color:#14182b">' + body + '</div>' });
 }
