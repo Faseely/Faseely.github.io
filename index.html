@@ -323,6 +323,8 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 .fin .logo{width:72px;height:72px;color:#fff}
 .fin p{margin:0;max-width:44em}
 
+.tag.h24{background:color-mix(in srgb,var(--gold) 30%,var(--card));color:var(--ink);direction:ltr}
+#fDays.locked .pill{opacity:.65}
 /* ===== خريطة المحلات ===== */
 .viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .viewbar .count{margin:0;flex:1 1 220px}
@@ -631,10 +633,11 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
           <div class="cats" id="fCats"></div>
         </div>
         <label><span><span id="nameLbl">اسم المحل</span> <i>*</i></span><input id="fName" autocomplete="organization" placeholder="اختر نوع النشاط أولًا، ثم اكتب الاسم هنا"></label>
-        <label><span>وقت بدء العمل <i>*</i></span><select id="fTime"><option value="fajr">من بعد صلاة الفجر مباشرة</option><option value="05:30">الساعة 05:30 صباحًا</option><option value="06:00">الساعة 06:00 صباحًا</option><option value="06:30">الساعة 06:30 صباحًا</option><option value="07:00">الساعة 07:00 صباحًا</option></select></label>
+        <label><span>وقت بدء العمل <i>*</i></span><select id="fTime"><option value="fajr">من بعد صلاة الفجر مباشرة</option><option value="05:30">الساعة 05:30 صباحًا</option><option value="06:00">الساعة 06:00 صباحًا</option><option value="06:30">الساعة 06:30 صباحًا</option><option value="07:00">الساعة 07:00 صباحًا</option><option value="24h">مفتوح 24 ساعة (في أيام محددة)</option><option value="24/7">مفتوح 24/7 (على مدار الساعة كل الأيام)</option></select></label>
         <div class="catq" role="group" aria-labelledby="daysLbl">
           <span class="qlbl" id="daysLbl">أيام العمل <i>*</i></span>
           <div class="pills" id="fDays"></div>
+          <span class="hint" id="daysHint" hidden>اختر الأيام التي يعمل فيها المحل 24 ساعة.</span>
         </div>
         <div class="two">
           <label><span>المدينة <i>*</i></span><select id="fCity"></select></label>
@@ -873,9 +876,10 @@ const rad=x=>x*Math.PI/180;
 const km=(a,b)=>{const h=Math.sin(rad(b.lat-a.lat)/2)**2+Math.cos(rad(a.lat))*Math.cos(rad(b.lat))*Math.sin(rad(b.lng-a.lng)/2)**2;return 12742*Math.asin(Math.sqrt(h))};
 const fmtKm=d=>d<1?[String(Math.round(d*100)*10),"متر"]:[d<10?d.toFixed(1):String(Math.round(d)),"كم"];
 const parseLoc=txt=>{const m=String(txt||"").match(/(-?\d{1,2}\.\d+)\s*[, ]\s*(-?\d{1,3}\.\d+)/);if(!m)return null;const lat=+m[1],lng=+m[2];return Math.abs(lat)<=90&&Math.abs(lng)<=180?{lat,lng}:null};
-const tOk=t=>t==="fajr"||/^\d{2}:\d{2}$/.test(t);
-const tLabel=t=>t==="fajr"?"يفتح بعد صلاة الفجر مباشرة":t?"يفتح من الساعة "+t+" صباحًا":"";
-const tKey=t=>t==="fajr"?"00:00":t||"99:99";
+const tOk=t=>t==="fajr"||t==="24h"||/^\d{2}:\d{2}$/.test(t);
+const is247=s=>s.t==="24h"&&(!s.days||s.days==="كل يوم");
+const tLabel=(t,days)=>t==="24h"?(!days||days==="كل يوم"?"مفتوح على مدار الساعة طوال الأسبوع (24/7)":"مفتوح 24 ساعة في أيام عمله"):t==="fajr"?"يفتح بعد صلاة الفجر مباشرة":t?"يفتح من الساعة "+t+" صباحًا":"";
+const tKey=t=>t==="24h"?"00:00":t==="fajr"?"00:01":t||"99:99";
 const isNum=v=>typeof v==="number"&&isFinite(v);
 const geo=(ok,fail)=>{if(!navigator.geolocation){fail();return}try{navigator.geolocation.getCurrentPosition(p=>ok({lat:p.coords.latitude,lng:p.coords.longitude}),fail,{enableHighAccuracy:true,timeout:12000,maximumAge:60000})}catch(e){fail()}};
 const icoPin='<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.5-7-12a7 7 0 0114 0c0 5.5-7 12-7 12z"/><circle cx="12" cy="9" r="2.5"/></svg>';
@@ -945,9 +949,9 @@ const renderFind=()=>{
     const dir=isNum(s.lat)?`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""):"";
     return `<article class="row${me?"":" nokm"}" data-sid="${esc(s.id||"")}">
       ${me?`<div class="km">${k?`<b>${k[0]}</b><small>${k[1]}</small>`:'<b>–</b><small>المسافة</small>'}</div>`:""}
-      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.src==="s"?`<span class="tag sug">🌱 ${s.by?"أضافه "+esc(s.by):"مساهمة زائر"}</span>`:s.src==="o"?'<span class="tag own">✓ مؤكَّد من صاحبه</span>':""}</span></h3>
+      <div><h3><span class="ci" title="${esc(s.c)}">${catIco(s.c)}</span><span class="nm">${esc(s.n)}${s.t==="24h"?`<span class="tag h24">${is247(s)?"24/7":"24 ساعة"}</span>`:""}${s.src==="s"?`<span class="tag sug">🌱 ${s.by?"أضافه "+esc(s.by):"مساهمة زائر"}</span>`:s.src==="o"?'<span class="tag own">✓ مؤكَّد من صاحبه</span>':""}</span></h3>
         <p class="m">${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</p>
-        ${s.t?`<p class="t">${esc(tLabel(s.t))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
+        ${s.t?`<p class="t">${esc(tLabel(s.t,s.days))}</p>`:'<p class="m2 unk">موعد الفتح: لم يُذكر بعد</p>'}
         ${s.days?`<p class="m2">أيام العمل: <b>${esc(s.days)}</b></p>`:'<p class="m2 unk">أيام العمل: لم تُذكر بعد</p>'}
         ${s.note?`<p class="m2">${esc(s.note)}</p>`:""}
         <p class="rowlinks"><button type="button" class="lnk" data-share-shop="${i}">مشاركة</button> · <button type="button" class="lnk" data-report="${i}">إبلاغ عن خطأ</button></p>
@@ -1014,6 +1018,9 @@ $("kitJump").addEventListener("click",e=>{e.preventDefault();$("kit").scrollInto
 const DAYS=["السبت","الأحد","الاثنين","الثلاثاء","الأربعاء","الخميس","الجمعة"];
 const drawDays=()=>{$("fDays").innerHTML=`<label class="pill"><input type="checkbox" id="dAll" checked><span>كل يوم</span></label>`+DAYS.map(d=>`<label class="pill"><input type="checkbox" name="fDay" value="${d}" checked><span>${d}</span></label>`).join("")};
 drawDays();
+/* «24/7» يعني كل الأيام: نختارها كلها ونقفلها. «24 ساعة» يترك اختيار الأيام لصاحبه */
+const syncTime=()=>{const all=$("fTime").value==="24/7";document.querySelectorAll("#fDays input").forEach(x=>{if(all)x.checked=true;x.disabled=all});$("fDays").classList.toggle("locked",all);$("daysHint").hidden=$("fTime").value!=="24h"};
+$("fTime").addEventListener("change",syncTime);
 $("fDays").addEventListener("change",e=>{
   const boxes=[...document.querySelectorAll('input[name="fDay"]')];
   if(e.target.id==="dAll")boxes.forEach(b=>b.checked=e.target.checked);
@@ -1061,14 +1068,14 @@ $("reg").addEventListener("submit",async e=>{
   const credit=$("fCredit").checked;
   if(credit&&!v("fPerson")){msg("اكتب اسمك لنذكره ضمن المساهمين.","err");$("fPerson").focus();return}
   if(!$("fPledge").checked){msg(role==="owner"?"يُرجى تأكيد التعهد بالفتح بعد صلاة الفجر والموافقة على النشر.":"يُرجى تأكيد التعهد بصحة المعلومات.","err");return}
-  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,role,credit,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg"),tok:acct?acct.tok:""};
+  const data={n:name,c:catVal(),city:$("fCity").value,a:$("fArea").value==="__other"?v("fAreaOther"):$("fArea").value,t:$("fTime").value==="24/7"?"24h":$("fTime").value,lat:p?p.lat:"",lng:p?p.lng:"",map:mapU,person:v("fPerson"),email,phone:v("fPhone"),wantsLogo:wants,role,credit,days:daysVal(),note:v("fNote"),website:v("fWeb"),ft:ftOf("reg"),tok:acct?acct.tok:""};
   data.ts=tsToken("tsReg");if(!data.ts){tsLoad();msg("لحظة واحدة: نتحقق أنك لست برنامجًا آليًا. انتظر حتى تظهر علامة النجاح في المربع فوق الزر، ثم اضغط مرة أخرى.","err");return}
   const b=$("fSubmit");b.disabled=true;b.textContent="جارٍ الإرسال…";
   try{
     const r=await fetch(API,{method:"POST",body:JSON.stringify(data)});
     const j=await r.json();
     if(!j||!j.ok)throw new Error(j&&j.error||"x");
-    e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();syncRole();
+    e.target.reset();$("fMail").checked=true;fillJoinAreas();syncName();drawDays();syncTime();syncRole();
     const ptsMsg=j.mine?` وتُضاف لك ${ptsWord(PTS.shop)} في حسابك حين يُعتمد.`:"";if(j.mine)refreshMe();
     if(!acct&&j.claim&&GOK){addClaim(j.claim,name);setTimeout(()=>showClaim(name),0)}
     if(role==="visitor"){msg(`جزاك الله خيرًا! وصلنا اقتراحك «${name}»، وسيظهر في الدليل بعد مراجعته، ولك أجر الدلالة على الخير إن شاء الله.`+(credit?" وسنذكر اسمك ضمن المساهمين.":"")+ptsMsg,"ok");return}
@@ -1091,7 +1098,7 @@ document.addEventListener("click",e=>{
 $("list").addEventListener("click",e=>{
   const sh=e.target.closest("[data-share-shop]"),rp=e.target.closest("[data-report]");
   const s=sh?lastList[sh.dataset.shareShop]:rp?lastList[rp.dataset.report]:null;if(!s)return;
-  if(sh){const where=s.city+(s.a?" – "+s.a:"");const map=s.m?`\nعلى الخريطة: ${s.m}`:isNum(s.lat)?`\nعلى الخريطة: https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";share(`«${s.n}»${s.t?" "+tLabel(s.t):""}${s.days?"، أيام العمل: "+s.days:""} (${s.c}، ${where}).${map}\nوجدته في دليل «نفتح مع الفجر»:`,SITE+"#find")}
+  if(sh){const where=s.city+(s.a?" – "+s.a:"");const map=s.m?`\nعلى الخريطة: ${s.m}`:isNum(s.lat)?`\nعلى الخريطة: https://www.google.com/maps/search/?api=1&query=${s.lat},${s.lng}`:"";share(`«${s.n}»${s.t?" "+tLabel(s.t,s.days):""}${s.days?"، أيام العمل: "+s.days:""} (${s.c}، ${where}).${map}\nوجدته في دليل «نفتح مع الفجر»:`,SITE+"#find")}
   else openContact("إبلاغ عن معلومة غير صحيحة",s.n+" – "+s.city+(s.a?" – "+s.a:""));
 });
 const renderJoined=()=>{const n=shops.length,el=$("joined");if(n>=5){el.hidden=false;el.innerHTML=`انضم إلى الدليل حتى الآن <b>${n}</b> من المحلات والجهات`}else el.hidden=true};
@@ -1141,7 +1148,7 @@ const loadLeaflet=()=>leafP||(leafP=new Promise((ok,no)=>{const c=document.creat
 function setView(v){view=v==="map"?"map":"list";store.set("mfView",view);if(view==="list"&&location.hash==="#map")try{history.replaceState(null,"","#find")}catch(e){}document.querySelectorAll("[data-view]").forEach(b=>b.setAttribute("aria-pressed",String(b.dataset.view===view)));$("list").hidden=view==="map";$("mapBox").hidden=view!=="map";if(view==="map")drawMap()}
 document.querySelector(".viewtg").addEventListener("click",e=>{const b=e.target.closest("[data-view]");if(b)setView(b.dataset.view)});
 const popHtml=s=>{const dir=`https://www.google.com/maps/dir/?api=1&destination=${s.lat},${s.lng}`+(me?`&origin=${me.lat},${me.lng}`:""),k=me?fmtKm(km(me,s)):null;
-  return `<div class="pop" dir="rtl"><b>${esc(s.n)}</b><span>${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</span>${s.t?`<span class="t">${esc(tLabel(s.t))}</span>`:""}${s.days?`<span class="k">أيام العمل: ${esc(s.days)}</span>`:""}${k?`<span class="k">يبعد عنك ${k[0]} ${k[1]}</span>`:""}<div class="pbtns"><a class="btn sm" href="${dir}" target="_blank" rel="noopener">الطريق</a>${s.id?`<button type="button" class="btn sm ghost" data-goto="${esc(s.id)}">التفاصيل</button>`:""}</div></div>`};
+  return `<div class="pop" dir="rtl"><b>${esc(s.n)}</b><span>${esc(s.c)} · ${esc(s.city)}${s.a?" – "+esc(s.a):""}</span>${s.t?`<span class="t">${esc(tLabel(s.t,s.days))}</span>`:""}${s.days?`<span class="k">أيام العمل: ${esc(s.days)}</span>`:""}${k?`<span class="k">يبعد عنك ${k[0]} ${k[1]}</span>`:""}<div class="pbtns"><a class="btn sm" href="${dir}" target="_blank" rel="noopener">الطريق</a>${s.id?`<button type="button" class="btn sm ghost" data-goto="${esc(s.id)}">التفاصيل</button>`:""}</div></div>`};
 async function drawMap(){
   const note=$("mapNote");
   let L;try{L=await loadLeaflet()}catch(e){note.textContent="تعذّر تحميل الخريطة. تحقق من الاتصال ثم حاول مرة أخرى.";return}
