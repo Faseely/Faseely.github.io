@@ -354,17 +354,17 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 .avatar{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;background:var(--btn);color:var(--btnink);font-weight:700;font-size:22px;flex:none}
 .badge{display:inline-block;font-size:13px;font-weight:700;border-radius:999px;padding:2px 12px;background:color-mix(in srgb,var(--gold) 32%,var(--card));color:var(--ink)}
 .pts{display:flex;align-items:baseline;gap:8px}.pts b{font-family:var(--serif);font-size:48px;font-weight:300;color:var(--indigo);line-height:1}
-.bar{height:10px;border-radius:999px;background:var(--paper);overflow:hidden}.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--dawn));border-radius:inherit;transition:width .6s}
+.pbar{height:10px;border-radius:999px;background:var(--paper);overflow:hidden}.pbar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--gold),var(--dawn));border-radius:inherit;transition:width .6s}
 .parts{list-style:none;margin:0;padding:0;display:grid;gap:2px;font-size:15px}.parts li{display:flex;justify-content:space-between;gap:10px;border-bottom:1px dashed var(--line);padding:6px 0}.parts li>span:last-child{color:var(--mute);white-space:nowrap}.parts .pl{color:inherit;white-space:normal}
 .invite{display:flex;gap:8px;flex-wrap:wrap}.invite input{flex:1 1 180px;min-height:40px;border:1px solid var(--line);border-radius:12px;padding:0 12px;background:var(--paper);color:inherit;font-size:14px}
 .accbtns{display:flex;gap:16px;align-items:center;flex-wrap:wrap}
 .lnk.danger{color:var(--ld17)}
-.top{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:t}
-.top li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--paper);counter-increment:t}
-.top li::before{content:counter(t);font-weight:700;color:var(--mute);text-align:center}
-.top li:nth-child(-n+3)::before{color:var(--dawn)}
-.top li.m2{display:block;background:none;padding:0}.top li.m2::before{content:none}
-.top .tn{font-weight:500;overflow-wrap:anywhere}.top .tt{display:block;font-size:12px;color:var(--mute)}.top .tp{font-weight:700;color:var(--indigo)}
+.tops{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:t}
+.tops li{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 10px;border-radius:12px;background:var(--paper);counter-increment:t}
+.tops li::before{content:counter(t);font-weight:700;color:var(--mute);text-align:center}
+.tops li:nth-child(-n+3)::before{color:var(--dawn)}
+.tops li.m2{display:block;background:none;padding:0}.tops li.m2::before{content:none}
+.tops .tn{font-weight:500;overflow-wrap:anywhere}.tops .tt{display:block;font-size:12px;color:var(--mute)}.tops .tp{font-weight:700;color:var(--indigo)}
 .soc{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-top:10px}
 .sbtn{display:inline-flex;align-items:center;gap:6px;min-height:38px;padding:0 13px;border-radius:999px;border:1px solid var(--line);background:var(--card);font:inherit;font-size:14px;font-weight:500;cursor:pointer;color:inherit}
 .sbtn[aria-pressed=true],.sbtn[aria-expanded=true]{background:var(--okbg);color:var(--ok);border-color:transparent}
@@ -725,7 +725,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <div class="acard">
           <div class="mehead"><span class="avatar" id="meAv" aria-hidden="true"></span><div><h2 id="meName"></h2><span class="badge" id="meTitle"></span></div></div>
           <div class="pts"><b id="meP">0</b><span id="mePw">نقطة</span></div>
-          <div class="bar" aria-hidden="true"><i id="meBar"></i></div>
+          <div class="pbar" aria-hidden="true"><i id="meBar"></i></div>
           <p class="hint" id="meNext"></p>
           <ul class="parts" id="meParts"></ul>
         </div>
@@ -751,7 +751,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     </div>
     <aside class="acard">
       <h2>قائمة المساهمين</h2>
-      <ol class="top" id="topList"><li class="m2">جارٍ التحميل…</li></ol>
+      <ol class="tops" id="topList"><li class="m2">جارٍ التحميل…</li></ol>
       <p class="hint" id="topNote"></p>
       <p class="hint">الألقاب: «مساهم» من أول نقطة، و«ناشر الخير» من 30 نقطة، و«سفير الفجر» من 100 نقطة.</p>
     </aside>
