@@ -66,7 +66,7 @@ function listShops_() {
   rows_(accSheet_()).forEach(a => { if (a[8] === ACC_STATUS.active && a[7] !== 'لا' && a[2]) by[a[0]] = String(a[2]); });
   const shops = rows.filter(r => r[1] === STATUS.approved && r[2]).map(r => ({
     id: String(r[19] || ''), by: by[r[20]] || '', n: String(r[2]), c: String(r[3]), city: String(r[4]), a: String(r[5]),
-    t: /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
+    t: /24\s*ساع|مدار الساعة|24\/7/.test(r[6]) ? '24h' : /الفجر/.test(r[6]) ? 'fajr' : ((String(r[6]).match(/\d{2}:\d{2}/) || [''])[0]),
     lat: num_(r[7]), lng: num_(r[8]),
     days: String(r[14] || ''), note: String(r[15] || ''), src: r[16] === 'اقتراح زائر' ? 's' : (r[16] === 'صاحب المحل' ? 'o' : ''), m: mapUrl_(r[17])
   }));
@@ -103,7 +103,7 @@ function doPost(e) {
     const p = coordsFromMapUrl_(mapLink, d.city);
     if (p) { lat = p.lat; lng = p.lng; hasLoc = true; }
   }
-  const time = d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
+  const time = d.t === '24h' ? 'مفتوح 24 ساعة' : d.t === 'fajr' ? 'بعد صلاة الفجر مباشرة' : (/^\d{2}:\d{2}$/.test(d.t) ? 'الساعة ' + d.t : 'بعد صلاة الفجر مباشرة');
   const wants = role === 'owner' && d.wantsLogo === true && !!email;
   const dayList = String(d.days || '').split(/[،,]\s*/).map(x => x.trim()).filter(x => DAYS.indexOf(x) >= 0);
   const days = d.days === 'كل يوم' || dayList.length === 7 ? 'كل يوم' : dayList.join('، ');
