@@ -325,6 +325,16 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 
 .tag.h24{background:color-mix(in srgb,var(--gold) 30%,var(--card));color:var(--ink);direction:ltr}
 #fDays.locked .pill{opacity:.65}
+/* ===== وقت الفجر في الواجهة، وطلب الموقع الاختياري ===== */
+.fajrnow{display:inline-flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px;margin-top:20px;padding:8px 16px;border-radius:20px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;font-size:15px}
+.fajrnow svg{width:18px;height:18px;fill:none;stroke:#f5b971;stroke-width:2;stroke-linecap:round;align-self:center}
+.fajrnow b{font-size:24px;font-weight:700;line-height:1;direction:ltr;letter-spacing:.5px}
+.fajrnow small{font-size:12px;opacity:.75}
+.locask{display:flex;gap:12px;align-items:flex-start;background:var(--card);border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:16px;padding:14px 16px;margin:0 0 16px}
+.locask svg{width:22px;height:22px;flex:none;fill:none;stroke:var(--dawn);stroke-width:2;stroke-linecap:round;stroke-linejoin:round;margin-top:2px}
+.locask p{margin:0 0 8px;font-size:15px}
+.locask .nb{display:flex;gap:8px;flex-wrap:wrap}
+.locask[hidden]{display:none}
 /* ===== خريطة المحلات ===== */
 .viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .viewbar .count{margin:0;flex:1 1 220px}
@@ -466,6 +476,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
         <p class="kicker">حملة مجتمعية مفتوحة ترافق حملة «رجال الفجر»</p>
         <h1>يمتلئ المسجد مع الفجر، فلتُفتح الأبواب معه</h1>
         <p class="lede">دعوة إلى المحلات والجهات الحكومية والخاصة أن تبدأ دوامها من الفجر، ودليل يعرّفك بمن يفتح أبوابه في أول النهار، لتقضي حاجتك في وقت البركة.</p>
+        <p class="fajrnow" id="fajrNow" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18h18M6 18a6 6 0 0 1 12 0M12 4v3M4.9 9.9l1.4 1.4M19.1 9.9l-1.4 1.4"/></svg><span>الفجر اليوم</span><b id="fajrT">--:--</b><span id="fajrAm">صباحًا</span><small id="fajrW">بتوقيت طرابلس</small></p>
       </div>
       <figure class="hfig" id="show" aria-roledescription="عرض صور" aria-label="صور توضيحية للحملة">
         <div class="slides" id="slides">
@@ -865,6 +876,7 @@ const route=()=>{
   if(h==="find")renderNotice();
   if(h==="find"&&Date.now()-statsAt>12e4)loadStats();
   if(h==="find")setView(view);
+  if(h==="find"||h==="join")locAsk(h);
   let closed=false;try{closed=sessionStorage.getItem("anncX")==="1"}catch(e){}
   $("annc").hidden=closed||h==="find";
 };
@@ -973,13 +985,13 @@ const load=async()=>{
   }catch(e){loadErr=true}
   renderFind();loadStats();
 };
-const setMe=(p,label,keepPref)=>{me=p;store.set("fajrMe",p);if(!keepPref){pref={city:"",area:""};store.set("fajrPref",pref);$("lCity").value="";$("lArea").innerHTML="";$("lArea").disabled=true}const m=$("locMsg");m.className="locmsg ok";m.textContent=`موقعك: ${label}. المحلات مرتبة من الأقرب إليك.`;$("sort").value="near";renderFind()};
+const setMe=(p,label,keepPref)=>{me=p;store.set("fajrMe",p);store.set("mfLocAsk",1);if(!keepPref){pref={city:"",area:""};store.set("fajrPref",pref);$("lCity").value="";$("lArea").innerHTML="";$("lArea").disabled=true}const m=$("locMsg");m.className="locmsg ok";m.textContent=`موقعك: ${label}. المحلات مرتبة من الأقرب إليك.`;$("sort").value="near";renderFind();renderFajr()};
 $("useGeo").addEventListener("click",()=>{const m=$("locMsg");m.className="locmsg";m.textContent="جارٍ تحديد موقعك…";geo(p=>setMe(p,"موقعك الحالي"),()=>{m.textContent="تعذّر تحديد موقعك. اسمح للمتصفح بالوصول إلى الموقع، أو اختر مدينتك ومنطقتك من القائمتين، أو الصق إحداثياتك من خرائط قوقل."})});
 const areaCenter=(city,area)=>{const pts=shops.filter(s=>s.city===city&&s.a===area&&isNum(s.lat));if(pts.length)return{lat:pts.reduce((t,s)=>t+s.lat,0)/pts.length,lng:pts.reduce((t,s)=>t+s.lng,0)/pts.length};const c=cityOf(city);return c?{lat:c[1],lng:c[2]}:null};
 const applyPref=()=>{const p=areaCenter(pref.city,pref.area);if(!p)return;store.set("fajrPref",pref);setMe(p,(pref.area?pref.area+"، ":"")+pref.city+" (تقريبي)",true);const m=$("locMsg");m.textContent=`منطقتك: ${pref.area?pref.area+"، ":""}${pref.city}. تظهر محلات ${pref.area?"منطقتك":"مدينتك"} أولًا، والمسافات تقريبية من مركزها.`};
-$("lCity").addEventListener("change",e=>{const c=e.target.value;pref={city:c,area:""};const n=c?fillAreas($("lArea"),c,'<option value="">كل مناطق '+esc(c)+'</option>'):0;$("lArea").disabled=!n;if(!n)$("lArea").innerHTML="";if(c)applyPref();else{store.set("fajrPref",pref);allMsg();renderFind()}});
+$("lCity").addEventListener("change",e=>{const c=e.target.value;pref={city:c,area:""};const n=c?fillAreas($("lArea"),c,'<option value="">كل مناطق '+esc(c)+'</option>'):0;$("lArea").disabled=!n;if(!n)$("lArea").innerHTML="";if(c)applyPref();else{store.set("fajrPref",pref);allMsg();renderFind();renderFajr()}});
 const allMsg=()=>{const m=$("locMsg");m.className=me?"locmsg ok":"locmsg";m.textContent=me?"تظهر المحلات في كل المدن، مرتبة من الأقرب إلى آخر موقع حدّدته.":"لم تحدّد موقعك بعد."};
-const clearCity=()=>{pref={city:"",area:""};store.set("fajrPref",pref);$("lCity").value="";$("lArea").innerHTML="";$("lArea").disabled=true;allMsg();renderFind()};
+const clearCity=()=>{pref={city:"",area:""};store.set("fajrPref",pref);$("lCity").value="";$("lArea").innerHTML="";$("lArea").disabled=true;allMsg();renderFind();renderFajr()};
 $("count").addEventListener("click",e=>{if(e.target.id==="allCities")clearCity()});
 $("today").addEventListener("click",e=>{todayOnly=!todayOnly;e.currentTarget.setAttribute("aria-pressed",todayOnly);renderFind()});
 $("lArea").addEventListener("change",e=>{pref.area=e.target.value;applyPref()});
@@ -1141,6 +1153,56 @@ $("cform").addEventListener("submit",async e=>{
   }catch(err){cmsg(String(err&&err.message)==="captcha"?"لم يكتمل التحقق من أنك لست برنامجًا آليًا. انتظر علامة النجاح في المربع فوق الزر، ثم أعد المحاولة.":String(err&&err.message)==="busy"?"وصلنا اليوم عدد كبير من الرسائل. أعد المحاولة غدًا إن شاء الله.":"تعذّر إرسال الرسالة الآن. تحقق من الاتصال وحاول مرة أخرى بعد قليل.","err")}
   finally{b.disabled=false;b.textContent="أرسل الرسالة";tsReset("tsC")}
 });
+
+/* ---------- وقت الفجر (الشمس تحت الأفق بـ18 درجة: الشفق الفلكي) ---------- */
+/* معادلات موضع الشمس (الميل وتعديل الوقت) ثم الزاوية الساعية عند ارتفاع −18°. دقّتها في حدود ثوانٍ. */
+const fajrAt=(y,m,d,lat,lng)=>{
+  const R=Math.PI/180,jd0=Date.UTC(y,m-1,d)/864e5+2440587.5;let ut=5-lng/15;
+  for(let i=0;i<4;i++){
+    const D=jd0+ut/24-2451545,g=(357.529+0.98560028*D)*R,q=280.459+0.98564736*D;
+    const L=(q+1.915*Math.sin(g)+0.020*Math.sin(2*g))*R,e=(23.439-0.00000036*D)*R;
+    const RA=Math.atan2(Math.cos(e)*Math.sin(L),Math.cos(L))/R/15,dec=Math.asin(Math.sin(e)*Math.sin(L));
+    let eqt=q/15-RA;eqt-=24*Math.round(eqt/24);
+    const c=(-Math.sin(18*R)-Math.sin(dec)*Math.sin(lat*R))/(Math.cos(dec)*Math.cos(lat*R));
+    if(c<-1||c>1)return null;
+    ut=12-eqt-lng/15-Math.acos(c)/R/15;
+  }
+  return new Date(Date.UTC(y,m-1,d)+ut*36e5)};
+const inLY=p=>p.lat>19&&p.lat<34&&p.lng>9&&p.lng<26;
+const ymdIn=tz=>{try{const s=new Intl.DateTimeFormat("en-CA",{timeZone:tz,year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());const m=s.match(/(\d{4})-(\d{2})-(\d{2})/);if(m)return[+m[1],+m[2],+m[3]]}catch(e){}const n=new Date();return[n.getFullYear(),n.getMonth()+1,n.getDate()]};
+const hmIn=(dt,tz)=>{try{return new Intl.DateTimeFormat("en-GB",{timeZone:tz,hour:"2-digit",minute:"2-digit",hour12:false}).format(dt)}catch(e){return String(dt.getHours()).padStart(2,"0")+":"+String(dt.getMinutes()).padStart(2,"0")}};
+/* اسم المكان: اختيار الزائر لمدينته ومنطقته، وإلا أقرب مدينة إلى موقعه، ومنطقة أقرب محل مسجّل إن كان قريبًا جدًا */
+const placeName=p=>{
+  if(pref.city)return pref.area?`${pref.area}، ${pref.city}`:pref.city;
+  let c=null,cd=1e9;LY.forEach(x=>{const d=km(p,{lat:x[1],lng:x[2]});if(d<cd){cd=d;c=x}});
+  if(!c||cd>60)return inLY(p)?"موقعك":"موقعك الحالي";
+  let a=null,ad=1e9;shops.forEach(s=>{if(s.a&&s.city===c[0]&&isNum(s.lat)){const d=km(p,s);if(d<ad){ad=d;a=s.a}}});
+  return a&&ad<=1.5?`${a}، ${c[0]}`:c[0]};
+const renderFajr=()=>{
+  const T=cityOf("طرابلس"),p=me&&isNum(me.lat)?me:{lat:T[1],lng:T[2]},tz=inLY(p)?"Africa/Tripoli":undefined;
+  const [y,m,d]=ymdIn(tz),f=fajrAt(y,m,d,p.lat,p.lng),el=$("fajrNow");
+  if(!f){el.hidden=true;return}
+  $("fajrT").textContent=hmIn(new Date(Math.round(f/6e4)*6e4),tz);
+  $("fajrW").textContent="بتوقيت "+(me&&isNum(me.lat)?placeName(p):"طرابلس");
+  el.hidden=false};
+/* إن كان الزائر قد أذن للموقع من قبل نقرأ موقعه بصمت (بلا أي طلب)، ما لم يكن اختار مدينته بنفسه */
+const silentGeo=()=>{try{if(pref.city||!navigator.permissions||!navigator.geolocation)return;
+  navigator.permissions.query({name:"geolocation"}).then(st=>{if(st.state!=="granted")return;
+    navigator.geolocation.getCurrentPosition(q=>{const p={lat:q.coords.latitude,lng:q.coords.longitude};if(me&&Math.abs(me.lat-p.lat)<.002&&Math.abs(me.lng-p.lng)<.002)return;setMe(p,"موقعك الحالي")},()=>{},{enableHighAccuracy:false,timeout:8000,maximumAge:6e5})}).catch(()=>{})}catch(e){}};
+/* طلب الموقع اختياري ولمرة واحدة: يظهر في صفحتي البحث والإضافة فقط، ولا يطلب المتصفح الإذن إلا إذا ضغط الزائر «نعم» */
+const locAsk=async page=>{
+  if(store.get("mfLocAsk",0)||me||pref.city||!navigator.geolocation)return;
+  try{if(navigator.permissions){const st=await navigator.permissions.query({name:"geolocation"});if(st.state==="denied")return;if(st.state==="granted"){silentGeo();return}}}catch(e){}
+  document.querySelectorAll(".locask").forEach(x=>x.remove());
+  const box=document.createElement("div");box.className="locask";box.setAttribute("role","note");
+  box.innerHTML=`<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-7-6.2-7-11.5A7 7 0 0 1 19 9.5C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg><div><p>هل تسمح بتحديد موقعك؟ نحسب لك وقت الفجر في مكانك بدقة${page==="find"?"، ونرتّب المحلات من الأقرب إليك":""}. يبقى موقعك على جهازك فقط، ونسألك هذه المرة فقط.</p><div class="nb"><button class="btn sm" type="button" data-la="yes">نعم، حدّد موقعي</button><button class="btn sm ghost" type="button" data-la="no">لا، شكرًا</button></div></div>`;
+  const host=page==="find"?document.querySelector("#p-find .locbox"):$("reg");
+  host.parentNode.insertBefore(box,host);
+  box.addEventListener("click",e=>{const b=e.target.closest("[data-la]");if(!b)return;store.set("mfLocAsk",1);
+    if(b.dataset.la==="no"){box.remove();return}
+    box.querySelector("p").textContent="جارٍ تحديد موقعك…";box.querySelector(".nb").remove();
+    geo(p=>{setMe(p,"موقعك الحالي");box.remove();const f=$("fajrT").textContent;toast(`حُدّد موقعك. الفجر اليوم في ${placeName(p)}: ${f}`)},()=>{box.querySelector("p").textContent="تعذّر تحديد موقعك. يمكنك اختيار مدينتك ومنطقتك من صفحة البحث في أي وقت.";setTimeout(()=>box.remove(),5000)})});
+};
 
 /* ---------- map view (Leaflet + OpenStreetMap) ---------- */
 let leafP=null,lmap=null,mlayer=null,mapKey="";
@@ -1332,7 +1394,7 @@ $("list").addEventListener("submit",async e=>{const f=e.target.closest("[data-cf
   catch(err){b.disabled=false;b.textContent="انشر";toast(err.message==="link"?"التعليقات بلا روابط. احذف الرابط ثم انشر.":err.message==="busy"?"وصلت إلى حد التعليقات اليوم. عُد غدًا إن شاء الله.":err.message==="auth"?"انتهت جلستك. ادخل مرة أخرى من «حسابي».":"تعذّر النشر الآن. حاول بعد قليل.")}
 });
 
-drawChips();loadConf();renderAccNote();renderNotice();
+drawChips();loadConf();renderAccNote();renderNotice();renderFajr();silentGeo();
 if(acct&&(Date.now()-(acct.at||0)>6e5||getClaims().length))refreshMe();
 if(me){const m=$("locMsg");m.className="locmsg ok";m.textContent=pref.city?`منطقتك: ${pref.area?pref.area+"، ":""}${pref.city}. تظهر محلات ${pref.area?"منطقتك":"مدينتك"} أولًا، والمسافات تقريبية.`:"يُستخدم آخر موقع حدّدته. المحلات مرتبة من الأقرب إليك."}else $("sort").value="early";
 if(shops.length)loaded=true;
