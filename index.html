@@ -10,6 +10,7 @@
 <link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
 <meta property="og:type" content="website">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"نفتح مع الفجر","url":"https://maalfajr.ly/","logo":"https://maalfajr.ly/icon-512.png","sameAs":["https://www.facebook.com/maalfajr.ly","https://www.tiktok.com/@maalfajr"]}</script>
 <meta property="og:locale" content="ar_LY">
 <meta property="og:title" content="نفتح مع الفجر">
 <meta property="og:description" content="دليل المحلات والجهات التي تفتح أبوابها بعد صلاة الفجر. ابحث عن أقرب محل، أو سجّل محلك وحمّل شعار الحملة.">
@@ -335,6 +336,17 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
 .locask p{margin:0 0 8px;font-size:15px}
 .locask .nb{display:flex;gap:8px;flex-wrap:wrap}
 .locask[hidden]{display:none}
+/* ===== حسابات التواصل ===== */
+.slink{display:inline-flex;align-items:center;gap:8px;min-height:40px;padding:6px 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);text-decoration:none;font-weight:500;font-size:15px}
+.slink svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.slink bdi{font-size:12px;font-weight:400;opacity:.7}
+.slink:hover{border-color:var(--dawn)}
+.slinks{display:flex;gap:8px;flex-wrap:wrap}
+.follow{display:grid;gap:10px;padding-bottom:18px;margin-bottom:18px;border-bottom:1px solid var(--line)}
+.follow p{margin:0}
+.ffollow{max-width:1200px;margin:22px auto 0;padding-top:18px;border-top:1px solid rgba(255,255,255,.12);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.ffollow>span{font-weight:500;color:#fff}
+.ffollow .slink{background:transparent;border-color:rgba(255,255,255,.28);color:#fff}
 /* ===== خريطة المحلات ===== */
 .viewbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
 .viewbar .count{margin:0;flex:1 1 220px}
@@ -729,6 +741,11 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
       <p class="hint">لا تُنشر رسائلك ولا بيانات تواصلك، وتصل إلى فريق الحملة وحده. <a href="#privacy">ماذا نفعل ببياناتك؟</a></p>
     </form>
     <aside class="kit faq">
+      <div class="follow">
+        <h2>تابع الحملة</h2>
+        <p>مقاطع للمحلات التي تفتح مع الفجر، وأخبار الحملة أولًا بأول. ويمكنك مراسلتنا من هناك أيضًا.</p>
+        <div class="slinks"><a class="slink" href="https://www.facebook.com/maalfajr.ly" target="_blank" rel="noopener" aria-label="صفحة الحملة على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1.5a3.5 3.5 0 00-3.5-3.5h-5A3.5 3.5 0 004 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 00-2.6-3.4M15.5 4.9a3.2 3.2 0 010 6.2"/></svg><span>فيسبوك</span><bdi dir="ltr">fb.com/maalfajr.ly</bdi></a><a class="slink" href="https://www.tiktok.com/@maalfajr" target="_blank" rel="noopener" aria-label="حساب الحملة على تيك توك"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg><span>تيك توك</span><bdi dir="ltr">@maalfajr</bdi></a></div>
+      </div>
       <h2>أسئلة شائعة</h2>
       <details><summary>هل التسجيل في الدليل مجاني؟</summary><p>نعم، التسجيل مجاني تمامًا، وكذلك تحميل الشعار واستخدامه.</p></details>
       <details><summary>هل يجب أن أفتح بعد الفجر كل يوم؟</summary><p>يكفي أن تلتزم بالموعد الذي سجّلته في الأيام التي تعمل فيها. وإن تغيّر موعدك فأخبرنا من هذه الصفحة لنحدّث بياناتك.</p></details>
@@ -819,6 +836,7 @@ footer{background:#0b0e1f;color:#c7cce0;padding:40px max(5vw,18px);font-size:15p
     <span class="logo" aria-hidden="true"></span>
     <p><strong>نفتح مع الفجر</strong>: حملة مجتمعية مفتوحة ترافق حملة «رجال الفجر». الفكرة متاحة لكل من أراد أن يتبناها أو يطوّرها، ونسأل الله أن يجزي خيرًا كل من يحملها ويحسّنها.</p>
   </div>
+  <div class="ffollow"><span>تابع الحملة:</span><a class="slink" href="https://www.facebook.com/maalfajr.ly" target="_blank" rel="noopener" aria-label="صفحة الحملة على فيسبوك"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M16 19v-1.5a3.5 3.5 0 00-3.5-3.5h-5A3.5 3.5 0 004 17.5V19"/><circle cx="10" cy="8" r="3.2"/><path d="M20 19v-1.5a3.5 3.5 0 00-2.6-3.4M15.5 4.9a3.2 3.2 0 010 6.2"/></svg><span>فيسبوك</span><bdi dir="ltr">fb.com/maalfajr.ly</bdi></a><a class="slink" href="https://www.tiktok.com/@maalfajr" target="_blank" rel="noopener" aria-label="حساب الحملة على تيك توك"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2.5"/><path d="M10.5 9.5v5l4-2.5z"/></svg><span>تيك توك</span><bdi dir="ltr">@maalfajr</bdi></a></div>
 </footer>
 
 <script>
